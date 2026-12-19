@@ -326,7 +326,10 @@ function runScript(dir, data, extra, base, env) {
   fs.writeFileSync(out, '');
   const args = [SCRIPT, '--file', file, '--report', report, '--gap-ms', '0', '--retry-wait-s', '0'].concat(extra || []);
   return new Promise(ok => {
-    const p = spawn(process.execPath, args, { env: Object.assign({}, process.env, { TVMAZE_BASE: base || 'http://127.0.0.1:9', GITHUB_OUTPUT: out }, env || {}) });
+    // Start from a clean environment for GitHub's variables, so a run inside Actions behaves like a local run
+    // unless a test asks for GITHUB_ACTIONS itself.
+    const inherited = Object.assign({}, process.env); delete inherited.GITHUB_ACTIONS;
+    const p = spawn(process.execPath, args, { env: Object.assign(inherited, { TVMAZE_BASE: base || 'http://127.0.0.1:9', GITHUB_OUTPUT: out }, env || {}) });
     let so = '', se = '';
     p.stdout.on('data', d => so += d); p.stderr.on('data', d => se += d);
     p.on('close', code => ok({ code, so, se, file, text: fs.readFileSync(file, 'utf8'), out: fs.readFileSync(out, 'utf8'), report: fs.existsSync(report) ? fs.readFileSync(report, 'utf8') : '' }));
