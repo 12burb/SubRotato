@@ -126,9 +126,9 @@ Issues and pull requests are welcome. Before opening a pull request:
 
 ## License and credits
 
-The repository does not include a license file yet, so SubRotato's own code and content are not currently offered under an open-source license.
+SubRotato's own code is released under the [MIT License](LICENSE).
 
-Third-party material keeps its own license:
+Third-party material keeps its own license, and the MIT License does not cover it:
 
 - TV data from [TVMaze](https://www.tvmaze.com), licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). This covers the TVMaze data the app fetches and the TVMaze-derived entries in `public/upcoming.json`.
 - Film suggestions in the weekly report come from Wikipedia, licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
