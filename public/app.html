@@ -1852,6 +1852,7 @@ function nextColor(){
 // Add a service row (or return the one you have). tier defaults to the cheapest plan.
 function addFamily(fam,opts){
   if(!state.sel[fam]){
+    if(state.keep)delete state.keep[fam];                // added again: no old Keep
     if(state.skip){state.skip.e=(state.skip.e||[]).filter(x=>x!==fam);state.skip.up=(state.skip.up||[]).filter(id=>famOf(id)!==fam)}   // added again: no old Cancel
     const tier=(opts&&opts.tier&&famOf(opts.tier)===fam)?opts.tier:cheapest(fam);
     state.sel[fam]={id:fam,tier:tier,price:CATALOG.find(c=>c.id===tier).price,paying:true,items:[],ci:nextColor()};
@@ -2829,7 +2830,7 @@ $('#subs').addEventListener('change',e=>{
     s.tier=e.target.value;s.price=CATALOG.find(c=>c.id===s.tier).price;
     save();renderAll();
     const sel=document.querySelector('.sub[data-id="'+CSS.escape(s.id)+'"] [data-field="tier"]');if(sel)sel.focus();
-  }else if(f==='paying'){s.paying=e.target.checked;touch()}
+  }else if(f==='paying'){s.paying=e.target.checked;if(!s.paying&&state.keep)delete state.keep[s.id];touch()}   // not paid for: not kept either
 });
 $('#subs').addEventListener('input',e=>{
   if(e.target.dataset.field!=='price')return;

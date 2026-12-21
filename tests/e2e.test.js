@@ -3754,6 +3754,20 @@ test('example: a bank file or your own service clears the example first, so both
   assert.ok(Object.values(m.saved().sel).some(s => s.name === 'My TV' && s.price === 5));
   assert.deepStrictEqual(m.errs, []);
 });
+test('kept: unticking "I pay for it now", or removing and adding the service again, ends the Keep', () => {
+  const seed = v2({ netflix: row('netflix', 'nf-std', { items: [{ title: 'Later show', hours: 5, earliest: 3 }] }), hulu: row('hulu', 'hulu', { ci: 1, items: [{ title: 'A show', hours: 20, earliest: 0 }] }) });
+  const keepIt = () => { const m = mount(seed); m.click(m.$('#homeAnswer .al[data-entry=netflix] [data-pick=keep]')); assert.strictEqual(m.saved().keep.netflix, true); return m; };
+  const m = keepIt(), box = m.$('#subs .sub[data-id=netflix] [data-field=paying]');
+  box.checked = false; m.fire(box, 'change');
+  assert.strictEqual(m.txt('#homePay'), 'Bill today: $12.49 a month.', 'the same bill on both pages');
+  assert.deepStrictEqual([m.saved().sel.netflix.paying, m.saved().keep], [false, {}]);
+  assert.strictEqual(mount(m.saved()).$('#subs .sub[data-id=netflix] [data-field=paying]').checked, false, 'still unticked at the next visit');
+  const n = keepIt();
+  n.click(n.$('#subs .sub[data-id=netflix] [data-act=remove]'));
+  n.click(n.$('#chips [data-chip=netflix]'));
+  assert.deepStrictEqual(n.saved().keep, {}, 'added again: it starts clean');
+  assert.deepStrictEqual(m.errs.concat(n.errs), []);
+});
 test('no script errors on the long-running page', () => assert.deepStrictEqual(M.errs, []));
 
 setTimeout(async () => {
