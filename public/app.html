@@ -2436,7 +2436,7 @@ function applyCheckin(){
   const snap=snapshot(),box=$('#checkin');
   const on=(k,i)=>{const c=box.querySelector('[data-ci="'+k+':'+i+'"]');return !c||c.checked};
   L.stop.forEach((r,i)=>{const x=state.sel[r.entry];if(x&&on('stop',i)&&!kept(r.entry))x.paying=false});
-  L.start.forEach((r,i)=>{const x=state.sel[r.entry];if(!x||!on('start',i))return;x.paying=true;const c=CATALOG.find(c=>c.id===r.id);if(c&&c.fam===x.id){x.tier=c.id;x.price=c.price}});
+  L.start.forEach((r,i)=>{const x=state.sel[r.entry];if(!x||!on('start',i))return;x.paying=true;const c=CATALOG.find(c=>c.id===r.id);if(c&&c.fam===x.id&&x.tier!==c.id){x.tier=c.id;x.price=c.price}});   // the same price option keeps the price you typed
   L.change.forEach((r,i)=>{const x=state.sel[r.entry],c=CATALOG.find(c=>c.id===r.toId);if(x&&c&&c.fam===x.id&&on('change',i)){x.tier=c.id;x.price=c.price;x.paying=true}});
   L.titles.forEach((t,i)=>{
     const b=box.querySelector('[data-cifin="'+i+'"]'),x=state.sel[t.entry];

@@ -3714,6 +3714,15 @@ test('example: an Undo from before the example brings your own list back for goo
   assert.strictEqual(m.w.eval('state').sel.netflix.items.map(i => i.title).join(), 'Mine');
   assert.deepStrictEqual(m.errs, []);
 });
+test('check-in: a service you started keeps the price you typed for it', () => {
+  const seed = start => v2({ hulu: row('hulu', 'hulu', { price: 7.99, paying: false, items: [{ title: 'A show', hours: 5, earliest: 1 }] }) },
+    { startKey: keyFor(1), last: { key: keyFor(1), stop: [], start: [{ entry: 'hulu', id: start, name: 'Hulu' }], change: [], titles: [] } });
+  const same = mount(seed('hulu')), other = mount(seed('hulu-noads'));
+  [same, other].forEach(m => m.click(m.$('#ciApply')));
+  assert.deepStrictEqual([same.saved().sel.hulu.paying, same.saved().sel.hulu.price], [true, 7.99]);
+  assert.deepStrictEqual([other.saved().sel.hulu.tier, other.saved().sel.hulu.price], ['hulu-noads', PRICE['hulu-noads']], 'another price option has its own price');
+  assert.deepStrictEqual(same.errs.concat(other.errs), []);
+});
 test('no script errors on the long-running page', () => assert.deepStrictEqual(M.errs, []));
 
 setTimeout(async () => {
