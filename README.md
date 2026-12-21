@@ -31,12 +31,12 @@ The pages load no analytics or ad scripts, and there are no accounts.
 
 ## Run it locally
 
-Requires Node.js 22.22.2 or later on the 22 line, or 24.15.0 or later (see `engines` in `package.json`).
+Requires Node.js 22.22.2 or later on the 22 line, 24.15.0 or later on the 24 line, or 26 and later (see `engines` in `package.json`).
 
 ```bash
-npm install    # installs jsdom, used only by the tests
+npm ci         # installs jsdom from package-lock.json, used only by the tests (npm install works too)
 npm start      # serves public/ at http://localhost:5173 with the production headers (CSP included)
-npm test       # runs every test
+npm test       # runs every test (about two minutes; most of it is the e2e suite)
 ```
 
 `npm start` runs `scripts/serve.mjs`, a zero-dependency static server bound to 127.0.0.1. It sends the same headers as `vercel.json`, so the Content-Security-Policy blocks locally whatever production would block. Set `PORT` to use another port.
@@ -52,7 +52,7 @@ After editing the inline script in `public/app.html`, run `node tools/csp-hash.m
 | `npm run test:e2e` | `tests/e2e.test.js`: loads the app in jsdom and drives the real UI; also checks the landing pages, the CSP and the local server |
 | `npm run test:upcoming` | `tests/upcoming.test.js`: the weekly refresh script, offline against a local fake TVMaze, plus the workflow's safety rules |
 
-The pure and refresh tests use only what Node ships; the e2e tests need `jsdom` from `npm install`. GitHub Actions runs `npm test` on Node 22 and 24 for every pull request and every push to `main` (`.github/workflows/test.yml`).
+The pure and refresh tests use only what Node ships; the e2e tests need `jsdom` from `npm ci`. GitHub Actions runs `npm test` on Node 22 and 24 for every pull request and every push to `main` (`.github/workflows/test.yml`).
 
 ## Release data and the weekly refresh
 
@@ -72,6 +72,8 @@ Run it by hand:
 npm run refresh:dry   # writes the report (scripts/.report.md) but leaves public/upcoming.json unchanged
 npm run refresh       # updates public/upcoming.json and writes the report
 ```
+
+Both need to reach `api.tvmaze.com` and `en.wikipedia.org`. Without that, the TV checks and film lists are listed under "Could not check" in the report, the run stops after 3 failures in a row, leaves `public/upcoming.json` alone and exits with code 1. To check the script itself with no network, run `npm run test:upcoming`, which runs it against a local fake TVMaze.
 
 `.github/workflows/refresh-upcoming.yml` runs it every Monday at 14:17 UTC:
 
