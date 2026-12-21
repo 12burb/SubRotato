@@ -53,19 +53,22 @@ const changes = [], unchecked = [], checkedIds = new Set();
 let items = before.items.map(i => Object.assign({}, i));
 let fails = 0, halted = null;
 
-const { kept, removed } = pruneExpired(items, TODAY);
-items = kept;
+// A show past its 30 days is read from TVMaze once more before it is dropped: it may have been delayed since the file
+// was last written. Those go last, so they never use up the requests or the time of the others.
+const old = pruneExpired(items, TODAY);
+items = old.kept.concat(old.removed);
+const miss = (it, reason) => unchecked.push({ id: it.id, title: it.title, reason });
 
 for (let i = 0; i < items.length; i++) {
   const it = items[i];
   if (it.kind !== 'tv' || !it.tvmazeId) continue;
-  if (halted) { unchecked.push({ title: it.title, reason: halted }); continue; }
-  if (Date.now() - started > DEADLINE_MS) { halted = 'run time limit reached'; unchecked.push({ title: it.title, reason: halted }); continue; }
+  if (halted) { miss(it, halted); continue; }
+  if (Date.now() - started > DEADLINE_MS) { halted = 'run time limit reached'; miss(it, halted); continue; }
   try {
     const res = await fetcher.get(tvmazeUrl(it.tvmazeId, BASE));
-    if (res.status === 404) { unchecked.push({ title: it.title, reason: 'TVMaze no longer has show ' + it.tvmazeId }); fails = 0; continue; }
+    if (res.status === 404) { miss(it, 'TVMaze no longer has show ' + it.tvmazeId); fails = 0; continue; }
     if (!res.json) {
-      unchecked.push({ title: it.title, reason: 'TVMaze answered ' + res.status });
+      miss(it, 'TVMaze answered ' + res.status);
       if (++fails >= MAX_FAILS) halted = 'stopped after ' + MAX_FAILS + ' failures in a row';
       continue;
     }
@@ -74,15 +77,20 @@ for (let i = 0; i < items.length; i++) {
     // A value the file cannot hold (a runtime that makes hours over 999, say) keeps the item as it was, so one odd
     // TVMaze edit never stops the whole run from writing.
     const bad = validateData({ checked: TODAY, items: [m.item] });
-    if (bad.length) { unchecked.push({ title: it.title, reason: 'TVMaze sent a value the file cannot hold (' + bad[0].replace(/^items\[0\][^:]*: /, '') + '), so it was kept as it was' }); continue; }
+    if (bad.length) { miss(it, 'TVMaze sent a value the file cannot hold (' + bad[0].replace(/^items\[0\][^:]*: /, '') + '), so it was kept as it was'); continue; }
     items[i] = m.item; checkedIds.add(it.id);
-    if (m.changes.length) changes.push({ title: it.title, notes: m.changes });
+    if (m.changes.length) changes.push({ id: it.id, title: it.title, notes: m.changes });
   } catch (e) {
-    unchecked.push({ title: it.title, reason: e instanceof BudgetError ? e.message : 'network error (' + (e.message || e) + ')' });
+    miss(it, e instanceof BudgetError ? e.message : 'network error (' + (e.message || e) + ')');
     if (e instanceof BudgetError) halted = e.message;
     else if (++fails >= MAX_FAILS) halted = 'stopped after ' + MAX_FAILS + ' failures in a row';
   }
 }
+
+const { kept, removed } = pruneExpired(items, TODAY);
+items = kept;
+const gone = new Set(removed.map(i => i.id));            // dropped: nothing else to say about them
+[changes, unchecked].forEach(a => a.splice(0, a.length, ...a.filter(x => !gone.has(x.id))));
 
 // New titles: TV premieres are added (TVMaze has the date and the episodes), films only suggested.
 let added = [], ideas = [];

@@ -387,6 +387,22 @@ test('script: old releases are dropped and unverifiable ones are flagged without
     assert.strictEqual(t.hits.length, 0, 'no TV items, so no requests at all');
   } finally { t.srv.close(); }
 });
+test('script: a show past its 30 days is read once more before it is dropped, so a delayed one stays with its new date', async () => {
+  const eps = d => [1, 2, 3, 4].map(n => ep(2, n, d, 50));
+  const t = await fakeTvmaze({ 1: { body: show({}, eps('2026-11-05')) }, 2: { body: show({}, eps('2027-02-10')) }, 3: { body: show({}, eps('2027-01-08')) } });
+  try {
+    const d = data([tvItem({ id: 'out', title: 'Out', tvmazeId: 1, season: 2, date: '2026-11-04' }), tvItem({ id: 'late', title: 'Late', tvmazeId: 2, season: 2, date: '2026-11-05' }),
+      tvItem({ id: 'soon', title: 'Soon', tvmazeId: 3, season: 2, date: '2027-01-08' }), tvItem({ id: 'lost', title: 'Lost', tvmazeId: 99, season: 1, date: '2026-10-20' })]);
+    const r = await runScript(tmp(), d, ['--today', '2026-12-21'], t.base);
+    assert.strictEqual(r.code, 0, r.se);
+    assert.deepStrictEqual(JSON.parse(r.text).items.map(i => [i.id, i.date]), [['soon', '2027-01-08'], ['late', '2027-02-10']]);
+    assert.strictEqual(t.hits[0].id, 3, 'shows still to come are asked first');
+    assert.match(r.report, /`Late`\*\*\n  - `date: 2026-11-05 -> 2027-02-10`/);
+    assert.match(r.report, /## Removed[^\n]*\n\n- `Out` \(2026-11-05\)\n- `Lost` \(2026-10-20\)\n/);
+    assert.strictEqual((r.report.match(/`(Out|Lost)`/g) || []).length, 2, 'a dropped show is named once, under Removed');
+    assert.strictEqual(ghOut(r.out).unchecked, '0');
+  } finally { t.srv.close(); }
+});
 test('script: a show TVMaze no longer has is reported, kept, and does not fail the run', async () => {
   const t = await fakeTvmaze({ 2: { body: show({}, [ep(1, 1, '2026-10-20', 30)]) } });
   try {
