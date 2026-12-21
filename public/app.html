@@ -2771,10 +2771,10 @@ const qEsPlan=t=>String(t).replace(/\(No Ads\)/g,'(sin anuncios)').replace(/\bNo
 let toastT;
 // A toast can carry an Undo: it puts back the state from before the action.
 function toast(msg,undoSnap){
-  const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);
+  const t=$('#toast'),inEx=exBackup!=null;t.textContent=msg;t.hidden=false;clearTimeout(toastT);
   if(undoSnap){
     const b=document.createElement('button');b.type='button';b.className='undo';b.textContent=L('Undo','Deshacer');
-    b.addEventListener('click',()=>{if(typeof undoSnap==='function'){t.hidden=true;undoSnap();return}restore(undoSnap);t.hidden=true;$('#viewTitle').focus({preventScroll:true});toast(L('Put back','Cambio deshecho'))});   // the button is about to vanish, so focus goes to the page title
+    b.addEventListener('click',()=>{if(typeof undoSnap==='function'){t.hidden=true;undoSnap();return}if(!inEx)exBackup=null;restore(undoSnap);t.hidden=true;$('#viewTitle').focus({preventScroll:true});toast(L('Put back','Cambio deshecho'))});   // the button is about to vanish, so focus goes to the page title
     t.appendChild(document.createTextNode(' '));t.appendChild(b);
   }
   toastT=setTimeout(()=>{t.hidden=true},undoSnap?20000:Math.max(4000,msg.split(' ').length*600));   // time enough to read the message and find Undo; slow readers need about 0.6 s a word

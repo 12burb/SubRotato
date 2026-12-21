@@ -3697,6 +3697,23 @@ test('bank file: read as UTF-8, UTF-16 with a byte-order mark (Excel "Unicode Te
     assert.deepStrictEqual(m.errs, []);
   }
 });
+test('example: an Undo from before the example brings your own list back for good', () => {
+  const m = mount(v2({ netflix: row('netflix', 'nf-std', { items: [{ title: 'Mine', hours: 5, earliest: 0 }] }) }));
+  m.click(m.$('#reset'));                              // Clear all, then a look at the example, then Undo
+  assert.deepStrictEqual(m.saved().sel, {});
+  m.click(m.$('#loadExample'));
+  m.click(m.$('#toast .undo'));
+  assert.ok(m.$('#exBar').hidden, 'your own list is back, so the example is gone');
+  assert.deepStrictEqual(m.saved().sel.netflix.items.map(i => i.title), ['Mine'], 'and it is saved');
+  m.click(m.$('#loadExample'));
+  m.click(m.$('#homeList [data-hrm]'));                // an Undo inside the example stays inside it
+  m.click(m.$('#toast .undo'));
+  assert.ok(!m.$('#exBar').hidden);
+  assert.deepStrictEqual(Object.keys(m.saved().sel), ['netflix']);
+  m.click(m.$('#exClear'));
+  assert.strictEqual(m.w.eval('state').sel.netflix.items.map(i => i.title).join(), 'Mine');
+  assert.deepStrictEqual(m.errs, []);
+});
 test('no script errors on the long-running page', () => assert.deepStrictEqual(M.errs, []));
 
 setTimeout(async () => {
