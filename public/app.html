@@ -2803,12 +2803,13 @@ function addCustom(){
   const price=priceNum($('#cPrice').value);
   if(!name){$('#cName').focus();return}
   if(!(price>=0)){$('#cPrice').focus();toast(L('Enter a monthly price','Escribe el precio al mes'));return}
+  const left=leaveExample();                             // your own service goes on your own list, as a title does
   const full=customFull();if(full){toast(full);return}
   addCustomService(name,Math.round(price*100)/100);
   $('#cName').value='';$('#cPrice').value='';
   save();renderAll();
   const row=document.querySelector('#subs .sub:first-child');if(row&&row.scrollIntoView)row.scrollIntoView({block:'center'});   // on a phone the new row is below the fold, and the toast covers the bottom
-  toast(L('Added '+name,'Agregaste '+name));
+  toast((left?L('Example cleared. ','Ejemplo quitado. '):'')+L('Added '+name,'Agregaste '+name));
 }
 // A price typed in a box: "£9.99", "$7.5", "9,99" or "1,299.00" all read as numbers.
 const priceNum=v=>{const t=String(v||'').replace(/[^0-9.,]/g,'');return parseFloat(/,\d{1,2}$/.test(t)&&t.indexOf('.')<0?t.replace(',','.'):t.replace(/,/g,''))};
@@ -3397,6 +3398,7 @@ function updateAddBtn(){
 function addFound(){
   if(!importRes)return;
   const items=importRes.found.concat(importRes.others);
+  if(leaveExample())toast(L('Example cleared.','Ejemplo quitado.'));   // your bank file goes on your own list, not on the made-up one
   let n=0,over=0;
   document.querySelectorAll('#importOut [data-found]').forEach(b=>{
     if(!b.checked)return;

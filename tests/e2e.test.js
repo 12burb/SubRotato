@@ -3739,6 +3739,21 @@ test('Remind me each month: the first note is on the next 1st, also after the 20
     assert.deepStrictEqual(m.errs, []);
   });
 });
+test('example: a bank file or your own service clears the example first, so both stay on your own list', () => {
+  const m = mount(v2({ hulu: row('hulu', 'hulu') }));
+  m.click(m.$('#loadExample'));
+  m.click(m.$('#sampleCsv'));
+  m.click(m.$('#addFound'));
+  assert.ok(m.$('#exBar').hidden, 'the example is gone');
+  assert.match(m.txt('#toast'), /^Example cleared\./);
+  assert.match(m.txt('#importOut'), /^Added 4 services\./);
+  assert.deepStrictEqual(Object.keys(m.saved().sel).sort(), ['disney', 'gamepass', 'hulu', 'netflix', 'psplus'], 'yours and the ones from the file');
+  m.click(m.$('#loadExample'));
+  m.$('#cName').value = 'My TV'; m.$('#cPrice').value = '5'; m.click(m.$('#cAdd'));
+  assert.match(m.txt('#toast'), /^Example cleared\. Added My TV/);
+  assert.ok(Object.values(m.saved().sel).some(s => s.name === 'My TV' && s.price === 5));
+  assert.deepStrictEqual(m.errs, []);
+});
 test('no script errors on the long-running page', () => assert.deepStrictEqual(M.errs, []));
 
 setTimeout(async () => {
