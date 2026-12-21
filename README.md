@@ -63,7 +63,7 @@ The pure and refresh tests use only what Node ships; the e2e tests need `jsdom` 
 - TV entries with a TVMaze id are re-checked against TVMaze (date, confidence, channel, hours).
 - With `--discover`, it adds popular season premieres from TVMaze and suggests films from Wikipedia's per-service film lists (suggestions only, never added on their own).
 - Movies and games cannot be checked by a script; it flags them when a date has passed or has not been checked for a while.
-- Anything that came out more than 30 days ago is dropped.
+- Anything that came out more than 30 days ago is dropped (a TV show is looked up once more first, in case it was delayed).
 - To stop a title from coming back, put its title (or `tvmaze:<id>`) in the top-level `skip` list.
 
 Run it by hand:
@@ -77,7 +77,7 @@ Both need to reach `api.tvmaze.com` and `en.wikipedia.org`. Without that, the TV
 
 `.github/workflows/refresh-upcoming.yml` runs it every Monday at 14:17 UTC:
 
-- Real changes open or update one pull request from the `bot/upcoming` branch for a person to review. A change that only moves the `checked` date is committed straight to `main`.
+- Real changes open or update one pull request from the `bot/upcoming` branch for a person to review, with a comment each week it stays open, because GitHub tells nobody about the update itself. The site keeps the old list until it is merged. A change that only moves the `checked` date is committed straight to `main`.
 - Items that need a person (movie and game dates, suggested films, anything it could not reach) go in one issue labeled `upcoming-recheck`, updated each week and closed when nothing is left.
 - It runs only while the repository variable `UPCOMING_REFRESH` is `on` (Settings > Secrets and variables > Actions > Variables), and needs Settings > Actions > General > Workflow permissions > "Allow GitHub Actions to create and approve pull requests". It never overwrites a person's commits on `bot/upcoming`.
 

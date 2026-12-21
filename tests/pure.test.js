@@ -42,6 +42,21 @@ test('planner handles 9 services (heuristic path) without losing hours', () => {
   const many = Array.from({ length: 9 }, (_, i) => ({ id: 's' + i, name: 'S' + i, price: 10 + i, earliest: i % 3, hours: 15 + i * 3 }));
   assert.strictEqual(L.plan(many, 25).unfinished, 0);
 });
+test('planner on 300 random lists: every hour that can fit is planned, nothing early, never over your free time', () => {
+  let seed = 7; const r = (a, b) => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return a + Math.floor(seed / 0x80000000 * (b - a + 1)); };
+  for (let t = 0; t < 300; t++) {
+    const H = r(2, 6), svcs = Array.from({ length: r(1, 5) }, (_, i) => ({ id: 's' + i, price: r(5, 25), chunks: Array.from({ length: r(1, 3) }, () => ({ hours: r(1, 9), earliest: r(0, 1) ? r(0, 11) : 0 })) }));
+    const out = L.plan(svcs, H), what = JSON.stringify([H, svcs]);
+    let pool = 0;                                        // the most anyone could watch: whatever is out, up to H a month
+    for (let m = 0; m < 12; m++) {
+      svcs.forEach(s => s.chunks.forEach(c => { if (c.earliest === m) pool += c.hours; }));
+      pool -= Math.min(H, pool);
+      assert.ok(out.grid.reduce((a, row) => a + row[m], 0) <= H + 1e-9, 'too many hours in month ' + m + ': ' + what);
+      svcs.forEach((s, i) => assert.ok(out.grid[i].slice(0, m + 1).reduce((a, h) => a + h, 0) <= s.chunks.filter(c => c.earliest <= m).reduce((a, c) => a + c.hours, 0) + 1e-9, 'watched before it is out: ' + what));
+    }
+    assert.ok(Math.abs(out.unfinished - pool) < 1e-6, out.unfinished + ' hours left, ' + pool + ' at best: ' + what);
+  }
+});
 
 // ---------- parsing helpers ----------
 test('parseAmount handles common bank formats', () => {
