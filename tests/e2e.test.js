@@ -3683,6 +3683,20 @@ test('services: your own services stop at 40, so a saved plan (60 services at mo
   assert.ok(b.saved().sel.netflix, 'the services it knows are still added');
   assert.deepStrictEqual(m.errs.concat(b.errs), []);
 });
+test('bank file: read as UTF-8, UTF-16 with a byte-order mark (Excel "Unicode Text"), or Windows-1252', async () => {
+  const csv = M.w.eval('makeSampleCsv(new Date())').replace(/,/g, '\t');   // tab-separated, as Excel writes Unicode Text
+  const le = Buffer.concat([Buffer.from([0xFF, 0xFE]), Buffer.from(csv, 'utf16le')]);
+  const be = Buffer.from(le); be.swap16();                            // the same bytes, big-endian (its mark becomes FE FF)
+  const latin = Buffer.from(csv.replace('NETFLIX.COM', 'NETFLIX.COM CAF\u00c9'), 'latin1');   // an É that is not UTF-8
+  for (const [what, bytes] of [['UTF-8', Buffer.from(csv, 'utf8')], ['UTF-16LE', le], ['UTF-16BE', be], ['Windows-1252', latin]]) {
+    const m = mount();
+    m.w.eval('readFile')(new m.w.File([bytes], 'statement.txt', { type: 'text/plain' }));
+    for (let i = 0; i < 50 && !m.$('#importOut .frow'); i++) await sleep(10);
+    const names = m.$$('#importOut .frow b').map(b => b.textContent);
+    assert.ok(names.includes('Netflix Standard') && names.includes('Game Pass Ultimate'), what + ': ' + names.join(', '));
+    assert.deepStrictEqual(m.errs, []);
+  }
+});
 test('no script errors on the long-running page', () => assert.deepStrictEqual(M.errs, []));
 
 setTimeout(async () => {

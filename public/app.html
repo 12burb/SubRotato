@@ -3427,7 +3427,9 @@ function readFile(file){
   if(!file)return;
   if(file.size>15*1024*1024){renderImport({ok:false,reason:'size'});return}
   const fr=new FileReader();
-  fr.onload=()=>{let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(fr.result)}catch(e){try{t=new TextDecoder('windows-1252').decode(fr.result)}catch(e2){t=''}}scanText(t,false)};
+  fr.onload=()=>{
+    const by=new Uint8Array(fr.result),u16=by[0]===0xFF&&by[1]===0xFE?'utf-16le':by[0]===0xFE&&by[1]===0xFF?'utf-16be':null;   // Excel's "Unicode Text" is UTF-16 with a BOM
+    let t;try{t=new TextDecoder(u16||'utf-8',{fatal:true}).decode(fr.result)}catch(e){try{t=new TextDecoder('windows-1252').decode(fr.result)}catch(e2){t=''}}scanText(t,false)};
   fr.onerror=()=>renderImport({ok:false,reason:'read'});
   fr.onloadend=()=>{const i=$('#csvFile');if(i)i.value=''};
   fr.readAsArrayBuffer(file);
