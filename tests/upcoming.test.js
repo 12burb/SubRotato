@@ -421,16 +421,18 @@ test('script: the request cap is hard', async () => {
   } finally { t.srv.close(); }
 });
 test('script: requests are spaced by --gap-ms', async () => {
-  const routes = {}; for (let n = 1; n <= 3; n++) routes[n] = { body: show({}, [ep(1, 1, '2026-10-20', 30)]) };
+  const routes = {}; for (let n = 1; n <= 4; n++) routes[n] = { body: show({}, [ep(1, 1, '2026-10-20', 30)]) };
   const t = await fakeTvmaze(routes);
   try {
-    const items = [1, 2, 3].map(n => tvItem({ id: 's' + n, title: 'S' + n, tvmazeId: n, date: '2026-10-20' }));
+    const items = [1, 2, 3, 4].map(n => tvItem({ id: 's' + n, title: 'S' + n, tvmazeId: n, date: '2026-10-20' }));
     const dir = tmp(); fs.writeFileSync(path.join(dir, 'upcoming.json'), JSON.stringify(data(items)));
     const r = await runScript(dir, data(items), ['--today', '2026-10-09', '--gap-ms', '200'], t.base);
     assert.strictEqual(r.code, 0, r.se);
-    assert.strictEqual(t.hits.length, 3);
-    // arrival times jitter by a few ms, so judge the whole span: 2 gaps of 200 ms, and without spacing it would be about 20 ms
-    const span = t.hits[2].t - t.hits[0].t;
+    assert.strictEqual(t.hits.length, 4);
+    // The spacing is timed from when each request starts, but the first request in a fresh process also pays for
+    // fetch's one-time setup and the first connection, so on a busy machine it can arrive 100 ms+ late and shrink
+    // the first gap. Judge the span from the second request on: 2 gaps of 200 ms, about 20 ms without spacing.
+    const span = t.hits[3].t - t.hits[1].t;
     assert.ok(span >= 320, 'span ' + span);
   } finally { t.srv.close(); }
 });
