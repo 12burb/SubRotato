@@ -1830,7 +1830,7 @@ function load(raw){                                     // raw: a saved plan's d
       const up=(Array.isArray(S.up)?S.up:[]).filter(x=>typeof x==='string'&&CATALOG.some(c=>c.id===x&&sel[c.fam])).slice(0,50);
       if(e.length||up.length)state.skip={key:START_KEY,e:e,up:up};
     }
-    const L=s.last,str=x=>typeof x==='string'&&x.length<200,ok=a=>Array.isArray(a)&&a.length<=40;   // last month's to-do, for the check-in
+    const L=s.last,str=x=>typeof x==='string'&&x.length<=200,ok=a=>Array.isArray(a)&&a.length<=ITEMS_MAX;   // last month's to-do, for the check-in
     if(L&&typeof L==='object'&&/^\d{4}-\d{1,2}$/.test(String(L.key))&&ok(L.stop)&&ok(L.start)&&ok(L.change)&&ok(L.titles))
       state.last={key:String(L.key),
         stop:L.stop.filter(r=>r&&str(r.entry)&&own(sel,r.entry)&&str(r.name)).map(r=>({entry:r.entry,name:oneLine(r.name,200)})),

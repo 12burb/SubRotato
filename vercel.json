@@ -12,7 +12,7 @@
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
         { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
         { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'sha256-WoCYz+MInjHKmeGvtHh3zrsS39vmbuE3mxqwa9b6hBo='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.tvmaze.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" }
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'sha256-USlkdAvEtpUVcU7GN0ClYvqU72ch1DQgYnlTluSAako='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.tvmaze.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" }
       ]
     },
     {

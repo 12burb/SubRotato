@@ -3723,6 +3723,15 @@ test('check-in: a service you started keeps the price you typed for it', () => {
   assert.deepStrictEqual([other.saved().sel.hulu.tier, other.saved().sel.hulu.price], ['hulu-noads', PRICE['hulu-noads']], 'another price option has its own price');
   assert.deepStrictEqual(same.errs.concat(other.errs), []);
 });
+test('check-in: a long list still gets asked next month', () => {
+  const seed = v2({ netflix: row('netflix', 'nf-std', { items: Array.from({ length: 60 }, (_, i) => ({ title: 'Show ' + i, hours: 1, earliest: 0 })) }) }, { startKey: '2026-11', H: 60 });
+  const dec = mount(seed, { date: '2026-12-05T12:00:00' });
+  dec.poke();
+  const jan = mount(dec.saved(), { date: '2027-01-05T12:00:00' });
+  assert.strictEqual(jan.txt('#checkin h2'), 'Did you do December’s plan?');
+  assert.strictEqual(jan.$$('#checkin [data-cifin]').length, 60, 'every title you could have finished');
+  assert.deepStrictEqual(dec.errs.concat(jan.errs), []);
+});
 test('no script errors on the long-running page', () => assert.deepStrictEqual(M.errs, []));
 
 setTimeout(async () => {
