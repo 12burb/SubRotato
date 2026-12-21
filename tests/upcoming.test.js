@@ -1128,6 +1128,8 @@ test('the publish step never overwrites a person\'s commits on bot/upcoming (run
   const botOnly = run({ FAKE_PR: '7', FAKE_WHO: BOT + '\\ntrue\\n' + BOT + '\\ntrue' });
   assert.strictEqual(botOnly.code, 0, botOnly.out);
   assert.match(botOnly.calls, new RegExp('git push --force-with-lease=bot/upcoming:' + OID + ' origin bot/upcoming\\ngh pr edit 7 --body-file scripts/.report.md'), 'a lease on the head that was checked');
+  assert.match(botOnly.calls, /gh pr edit 7 [^\n]*\ngh pr comment 7 --body This week's check is in\./, 'an edit or a push tells nobody; a comment does');
+  assert.doesNotMatch(none.calls, /gh pr comment/, 'a new pull request already tells people');
   assert.doesNotMatch(botOnly.out, /::warning::/);
   [['a person added a commit', BOT + '\\ntrue\\nmaintainer@example.com\\ntrue'], ['a person co-wrote it', BOT + '\\nhelper@example.com\\ntrue'], ['a person amended the bot\'s commit', BOT + '\\nfalse']].forEach(([why, who]) => {
     const r = run({ FAKE_PR: '7', FAKE_WHO: who });
