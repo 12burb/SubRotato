@@ -3732,6 +3732,13 @@ test('check-in: a long list still gets asked next month', () => {
   assert.strictEqual(jan.$$('#checkin [data-cifin]').length, 60, 'every title you could have finished');
   assert.deepStrictEqual(dec.errs.concat(jan.errs), []);
 });
+test('Remind me each month: the first note is on the next 1st, also after the 20th and across the new year', () => {
+  [['2026-12-05', '20270101'], ['2026-12-20', '20270101'], ['2026-12-21', '20270101'], ['2026-12-31', '20270101'], ['2027-01-31', '20270201']].forEach(([day, first]) => {
+    const m = mount(v2({ netflix: row('netflix', 'nf-std', { items: [{ title: 'A show', hours: 10, earliest: 0 }] }) }), { date: day + 'T12:00:00' });
+    assert.match(m.w.eval('reminderIcs()'), new RegExp('\\r\\nDTSTART;VALUE=DATE:' + first + '\\r\\n'), day);
+    assert.deepStrictEqual(m.errs, []);
+  });
+});
 test('no script errors on the long-running page', () => assert.deepStrictEqual(M.errs, []));
 
 setTimeout(async () => {

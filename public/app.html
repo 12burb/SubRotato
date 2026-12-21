@@ -2717,9 +2717,10 @@ function openPlanText(text){
   return true;
 }
 // "Remind me each month": a calendar file made on this phone or computer, nothing is sent anywhere. It repeats on
-// the 1st for a year, from next month; the first month's to-do is in its note.
+// the 1st for a year, from the next 1st (after the 20th the plan starts on that day, so not a month later); the next
+// change is in its note.
 function reminderIcs(){
-  const nx=lastNow.next,d=new Date(startDate.getFullYear(),startDate.getMonth()+1,1),e=new Date(d.getFullYear(),d.getMonth(),2);
+  const nx=lastNow.next,d=new Date(now.getFullYear(),now.getMonth()+1,1),e=new Date(d.getFullYear(),d.getMonth(),2);
   const ymd=x=>x.getFullYear()+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0');
   // RFC 5545 text: \ ; , escaped, a line break is a literal \n, other control characters are dropped,
   // so a name from a saved file can never start a line of its own
