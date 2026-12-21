@@ -423,6 +423,11 @@ test('script: when TVMaze is down it stops after 3 failures in a row, leaves the
     assert.strictEqual(r.text, JSON.stringify(d, null, 2) + '\n', 'file untouched');
     assert.ok(t.hits.length <= 6, 'requests sent: ' + t.hits.length + ' (3 shows, each tried twice)');
     assert.match(r.report, /stopped after 3 failures in a row/);
+    // weeks later, with an old stamp and a release to drop, the file still says when it was really checked
+    const late = await runScript(tmp(), data(items.concat(item({ id: 'old', title: 'Old', date: '2026-08-01' }))), ['--today', '2026-11-05'], t.base);
+    assert.strictEqual(late.code, 1);
+    assert.strictEqual(JSON.parse(late.text).checked, '2026-10-05', 'no new "checked" date when nothing was checked');
+    assert.strictEqual(ghOut(late.out).changed, 'false');
   } finally { t.srv.close(); }
 });
 test('script: the request cap is hard', async () => {

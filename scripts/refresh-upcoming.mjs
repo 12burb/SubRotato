@@ -139,7 +139,9 @@ if (Array.isArray(before.skip)) next.skip = before.skip;
 const strip = d => JSON.stringify({ items: normalizeData(d).items.map(i => Object.assign({}, i, { checked: undefined })) });
 const substantive = strip(before) !== strip(next);
 const stampAge = daysBetween(parseDate(before.checked).ms, parseDate(TODAY).ms);
-const write = substantive || stampAge >= STAMP_DAYS;
+// Nothing it should have checked could be checked (no network, or TVMaze is down): the file, its "checked" date included, stays as it was.
+const failed = !!halted && !checkedIds.size && before.items.some(i => i.kind === 'tv' && i.tvmazeId);
+const write = !failed && (substantive || stampAge >= STAMP_DAYS);
 
 const errs = validateData(next);
 if (errs.length) { console.error('refusing to write an invalid file:\n- ' + errs.join('\n- ')); process.exit(1); }
@@ -167,4 +169,4 @@ if (process.env.GITHUB_OUTPUT) {
   appendFileSync(process.env.GITHUB_OUTPUT, 'changed=' + changed + '\nsubstantive=' + (changed && substantive) + '\nflags=' + flags.length + '\nideas=' + ideas.length + '\nunchecked=' + unchecked.length + '\n');
 }
 // A run that could not check anything it should have is a failure worth an email, but a quiet week is not.
-if (halted && !checkedIds.size && items.some(i => i.kind === 'tv' && i.tvmazeId)) process.exit(1);
+if (failed) process.exit(1);
