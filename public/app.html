@@ -1727,6 +1727,7 @@ const oneLine=(t,n)=>{let s=String(t).replace(/[\u0000-\u001f\u007f-\u009f\u2028
   if(s.length>n){s=s.slice(0,n);if(/[\ud800-\udbff]$/.test(s))s=s.slice(0,-1);s=s.trim()}   // never half an emoji
   return s};
 const ITEMS_MAX=600,SVC_ITEMS_MAX=300;                   // titles on one list, in all and on one service: a hand-made file cannot make every visit slow
+const SVCS_MAX=60,CUSTOM_MAX=40;                        // load() keeps 60 services; 40 of your own plus every service a country sells (16 at most) stays under it
 function load(raw){                                     // raw: a saved plan's data; without it, this browser's own
   try{
     if(raw==null)raw=localStorage.getItem(STORE_KEY);
@@ -1775,7 +1776,7 @@ function load(raw){                                     // raw: a saved plan's d
       const t=h&&soldHere(h)&&Array.isArray(v.items)&&v.items.length?src[h]||(own(s.sel,h)&&s.sel[h])||{tier:cheapest(h),price:CATALOG.find(c=>c.id===cheapest(h)).price,paying:false,items:[],ci:v.ci}:null,ti=t&&Array.isArray(t.items)?t.items:[];
       if(t&&ti.length+v.items.length<=SVC_ITEMS_MAX){src[h]=Object.assign({},t,{items:ti.concat(v.items)});countryMoved.push(nm)}   // its titles fit on its home here
       else{away[k]=awayOf(v);countryAside.push(nm)}});   // or they all wait, set aside: none are cut
-    Object.keys(src).slice(0,60).forEach(id=>{       // 60 services at most: a saved file can be made by hand
+    Object.keys(src).slice(0,SVCS_MAX).forEach(id=>{   // 60 services at most: a saved file can be made by hand
       const v=src[id];
       if(id in Object.prototype||id.length>64||!v||typeof v!=='object'||Array.isArray(v))return;   // never a built-in name such as __proto__ or toString; ids the app makes are short
       const oldTier=!v2&&CATALOG.find(c=>c.id===id);          // before v2 there was one entry per plan
@@ -1866,6 +1867,8 @@ function listFull(){
   return n(own.sel)+aside>=ITEMS_MAX?(aside?L('Your list is full: '+ITEMS_MAX+' titles, with the ones set aside. Remove one first.','Tu lista está llena: '+ITEMS_MAX+' títulos, con los guardados aparte. Quita uno primero.'):L('Your list is full: '+ITEMS_MAX+' titles. Remove one first.','Tu lista está llena: '+ITEMS_MAX+' títulos. Quita uno primero.')):'';
 }
 const svcFull=s=>s.items.length>=SVC_ITEMS_MAX?L(entryName(s)+' is full: '+SVC_ITEMS_MAX+' titles. Remove one first.','Ya hay '+SVC_ITEMS_MAX+' títulos en '+entryName(s)+'. Quita uno primero.'):'';
+const customCount=()=>Object.values(state.sel).filter(s=>s&&s.custom).length;
+const customFull=()=>customCount()>=CUSTOM_MAX||Object.keys(state.sel).length>=SVCS_MAX?L('You have '+customCount()+' of your own services. Remove one first.','Ya tienes '+customCount()+' servicios propios. Quita uno primero.'):'';
 function addCustomService(name,price,opts){
   const id='c'+Date.now()+'-'+Object.keys(state.sel).length;
   state.sel[id]=Object.assign({id:id,name:oneLine(name,80),custom:true,tier:null,price:price,paying:true,items:[],ci:nextColor()},opts||{});
@@ -2799,6 +2802,7 @@ function addCustom(){
   const price=priceNum($('#cPrice').value);
   if(!name){$('#cName').focus();return}
   if(!(price>=0)){$('#cPrice').focus();toast(L('Enter a monthly price','Escribe el precio al mes'));return}
+  const full=customFull();if(full){toast(full);return}
   addCustomService(name,Math.round(price*100)/100);
   $('#cName').value='';$('#cPrice').value='';
   save();renderAll();
@@ -3392,7 +3396,7 @@ function updateAddBtn(){
 function addFound(){
   if(!importRes)return;
   const items=importRes.found.concat(importRes.others);
-  let n=0;
+  let n=0,over=0;
   document.querySelectorAll('#importOut [data-found]').forEach(b=>{
     if(!b.checked)return;
     const f=items[+b.dataset.found];if(!f)return;
@@ -3403,10 +3407,12 @@ function addFound(){
     }else{
       const ex=Object.values(state.sel).find(s=>s.custom&&s.name.toLowerCase()===f.name.toLowerCase());
       if(ex){ex.price=f.price;ex.paying=true}
+      else if(customFull()){over++;return}   // the same limit as adding one by hand, so the next visit keeps them all
       else addCustomService(f.name,f.price,{paying:true});
     }
     n++;
   });
+  if(over)toast(customFull());
   if(!n)return;
   importRes=null;
   $('#importOut').innerHTML='<div class="found ok"><p>'+L('<b>Added '+n+' service'+(n>1?'s':'')+'.</b> Prices are from your statement.','<b>Agregamos '+n+(n>1?' servicios':' servicio')+'.</b> Los precios vienen de tu archivo del banco.')+'</p><p class="found-acts"><a class="btn small linkbtn" href="#list" data-go="list">'+L('Go to My list','Ir a Mi lista')+'</a><button type="button" class="btn ghost small" id="clearImport">'+L('Import another','Abrir otro archivo')+'</button></p></div>';
@@ -3421,7 +3427,9 @@ function readFile(file){
   if(!file)return;
   if(file.size>15*1024*1024){renderImport({ok:false,reason:'size'});return}
   const fr=new FileReader();
-  fr.onload=()=>{let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(fr.result)}catch(e){try{t=new TextDecoder('windows-1252').decode(fr.result)}catch(e2){t=''}}scanText(t,false)};
+  fr.onload=()=>{
+    const by=new Uint8Array(fr.result),u16=by[0]===0xFF&&by[1]===0xFE?'utf-16le':by[0]===0xFE&&by[1]===0xFF?'utf-16be':null;   // Excel's "Unicode Text" is UTF-16 with a BOM
+    let t;try{t=new TextDecoder(u16||'utf-8',{fatal:true}).decode(fr.result)}catch(e){try{t=new TextDecoder('windows-1252').decode(fr.result)}catch(e2){t=''}}scanText(t,false)};
   fr.onerror=()=>renderImport({ok:false,reason:'read'});
   fr.onloadend=()=>{const i=$('#csvFile');if(i)i.value=''};
   fr.readAsArrayBuffer(file);
