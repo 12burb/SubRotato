@@ -1,7 +1,7 @@
 # SubRotato handoff (named Sub Rotator until 2026-10-19) (as of 2026-10-01)
 
 ## Where we are
-A finished static tool, v0.3, working and tested (356 tests). It was built in a claude.ai chat and published as a private artifact. This folder moves it into a real project so it can get live data and a public URL.
+A finished static tool, v0.3, working and tested (357 tests). It was built in a claude.ai chat and published as a private artifact. This folder moves it into a real project so it can get live data and a public URL.
 
 The app is now a dashboard (icon rail on desktop, bottom tabs on phones) that opens on one screen, This month: tap what you pay for, add what you want, and the answer appears beside it (menu: This month, Your plan; Steps: 1 Services, 2 My list; More: New releases) with live TVMaze title search and a Coming soon tab fed by public/upcoming.json. Next up: deploy to Vercel (owner OK needed), then the polish list.
 
@@ -323,4 +323,4 @@ TV data needs nothing.
 - Fixture data for the radar, as of 2026-10-01: GTA VI Nov 19 (PS5, Xbox Series X/S); Gears of War: E-Day Oct 6 (Xbox, PC); Star Wars: Galactic Racer Oct 6 (PC, Xbox, PS5); Planet Zoo 2 Oct 13 (PS5, Windows, Xbox Series X/S); Phantom Blade Zero Oct 29 (PS5, PC).
 
 ## First message to paste into Claude Code
-> Read CLAUDE.md and HANDOFF.md. Run `npm install && npm test` and confirm all 356 tests pass. Then do next steps 1 and 2: set up the Vercel project and build the TV search API plus title autocomplete. Stop and ask before the first public deploy and before anything involving API keys.
+> Read CLAUDE.md and HANDOFF.md. Run `npm install && npm test` and confirm all 357 tests pass. Then do next steps 1 and 2: set up the Vercel project and build the TV search API plus title autocomplete. Stop and ask before the first public deploy and before anything involving API keys.

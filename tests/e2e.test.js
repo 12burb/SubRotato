@@ -3659,6 +3659,30 @@ test('local server: scripts/serve.mjs sends the vercel.json headers, so the poli
   } finally { child.kill(); }
 });
 
+test('services: your own services stop at 40, so a saved plan (60 services at most) never drops one at the next visit', () => {
+  const mine = n => Object.fromEntries(Array.from({ length: n }, (_, j) => ['c' + j, custom('c' + j, 'Own ' + j, 5, { ci: j % 8 })]));
+  const ownCount = s => Object.values(s.sel).filter(x => x.custom).length;
+  const m = mount(v2(Object.assign({ netflix: row('netflix', 'nf-std') }, mine(39))));
+  m.$('#cName').value = 'Number 40'; m.$('#cPrice').value = '4'; m.click(m.$('#cAdd'));
+  assert.strictEqual(ownCount(m.saved()), 40, 'the 40th is added');
+  m.$('#cName').value = 'Number 41'; m.$('#cPrice').value = '4'; m.click(m.$('#cAdd'));
+  assert.match(m.txt('#toast'), /^You have 40 of your own services\. Remove one first\./);
+  assert.strictEqual(ownCount(m.saved()), 40, 'the 41st is refused, with a reason');
+  // every service a country sells, on top of 40 of your own, still fits what load() keeps
+  m.w.eval("FAMS.forEach(f=>addFamily(f.k));save()");
+  const all = Object.keys(m.saved().sel).length;
+  assert.ok(all <= 60, all + ' services');
+  assert.strictEqual(Object.keys(mount(m.saved()).saved().sel).length, all, 'the next visit keeps every one');
+  // a bank file's other charges keep to the same limit
+  const b = mount(v2(mine(40)));
+  b.click(b.$('#sampleCsv'));
+  b.$$('#importOut [data-found]').forEach(x => { x.checked = true; b.fire(x, 'change'); });
+  b.click(b.$('#addFound'));
+  assert.strictEqual(ownCount(b.saved()), 40, 'no more of your own from the file');
+  assert.match(b.txt('#toast'), /^You have 40 of your own services\./);
+  assert.ok(b.saved().sel.netflix, 'the services it knows are still added');
+  assert.deepStrictEqual(m.errs.concat(b.errs), []);
+});
 test('no script errors on the long-running page', () => assert.deepStrictEqual(M.errs, []));
 
 setTimeout(async () => {
