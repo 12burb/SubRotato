@@ -83,6 +83,8 @@ jobs:
             git push "$LEASE" origin bot/upcoming
             if [ -n "$PR" ]; then
               gh pr edit "$PR" --body-file scripts/.report.md
+              # GitHub tells nobody about an edit or a push by the bot, so the pull request sat unread for weeks. A comment does.
+              gh pr comment "$PR" --body "This week's check is in. The site keeps showing the old release list until this pull request is merged."
             else
               gh pr create --head bot/upcoming --base "$BASE" --title "Weekly release-date check" --body-file scripts/.report.md
             fi

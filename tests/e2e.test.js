@@ -698,13 +698,13 @@ test('suggestions: a Coming soon game appears without any network call and sets 
   m.typeTitle('ge');
   const li = m.$('#qSugg [role=option]');
   assert.ok(li, 'shown at two characters, before TVMaze is asked');
-  assert.match(li.textContent, /Gears Test.*Game · Coming [A-Z][a-z]{2} \d+/);
+  assert.match(li.textContent, /Gears Test.*Game · Coming [A-Z][a-z]{2} \d+(, \d{4})?/);
   assert.strictEqual(f.tv().length, 0);
   m.click(li);
   assert.strictEqual(m.$('#qSvc').value, 'gamepass');
   assert.deepStrictEqual([...m.$('#qTier').options].map(o => o.value), ['gp-pc', 'gp-ult'], 'only plans that include it');
   assert.strictEqual(m.$('#qTier').value, 'gp-ult', 'PC Game Pass is only suggested to people who use it');
-  assert.match(m.txt('#qHint'), /^Coming [A-Z][a-z]{2} \d+ · On Game Pass Ultimate or PC Game Pass\.$/, 'one short line, no extra notes');
+  assert.match(m.txt('#qHint'), /^Coming [A-Z][a-z]{2} \d+(, \d{4})? · On Game Pass Ultimate or PC Game Pass\.$/, 'one short line, no extra notes');
   assert.strictEqual(m.$('#qHours').value, '20');
   m.$('#qadd').dispatchEvent(new m.w.Event('submit', { bubbles: true, cancelable: true }));
   assert.strictEqual(m.saved().sel.gamepass.items[0].tier, 'gp-ult');
@@ -735,8 +735,8 @@ test('coming soon: lists valid upcoming items by date, drops old and malformed o
   assert.ok(!m.$('#soonList img'));
   assert.match(rowOf(m, 'Show A').textContent, /Date may change/);
   assert.match(rowOf(m, 'Show A').textContent, /In 6 weeks/);
-  assert.match(m.$('#soonMeta').textContent, /^Updated [A-Z][a-z]{2} \d+\.$/);
-  assert.match(m.txt('.soon-foot'), /^Updated [A-Z][a-z]{2} \d+\. Dates can move\./, 'the date sits with the note at the bottom');
+  assert.match(m.$('#soonMeta').textContent, /^Updated [A-Z][a-z]{2} \d+(, \d{4})?\.$/);
+  assert.match(m.txt('.soon-foot'), /^Updated [A-Z][a-z]{2} \d+(, \d{4})?\. Dates can move\./, 'the date sits with the note at the bottom');
   assert.deepStrictEqual(m.errs, []);
 });
 test('coming soon: filter chips narrow the list and count only what the list shows', async () => {
@@ -3696,6 +3696,77 @@ test('bank file: read as UTF-8, UTF-16 with a byte-order mark (Excel "Unicode Te
     assert.ok(names.includes('Netflix Standard') && names.includes('Game Pass Ultimate'), what + ': ' + names.join(', '));
     assert.deepStrictEqual(m.errs, []);
   }
+});
+test('example: an Undo from before the example brings your own list back for good', () => {
+  const m = mount(v2({ netflix: row('netflix', 'nf-std', { items: [{ title: 'Mine', hours: 5, earliest: 0 }] }) }));
+  m.click(m.$('#reset'));                              // Clear all, then a look at the example, then Undo
+  assert.deepStrictEqual(m.saved().sel, {});
+  m.click(m.$('#loadExample'));
+  m.click(m.$('#toast .undo'));
+  assert.ok(m.$('#exBar').hidden, 'your own list is back, so the example is gone');
+  assert.deepStrictEqual(m.saved().sel.netflix.items.map(i => i.title), ['Mine'], 'and it is saved');
+  m.click(m.$('#loadExample'));
+  m.click(m.$('#homeList [data-hrm]'));                // an Undo inside the example stays inside it
+  m.click(m.$('#toast .undo'));
+  assert.ok(!m.$('#exBar').hidden);
+  assert.deepStrictEqual(Object.keys(m.saved().sel), ['netflix']);
+  m.click(m.$('#exClear'));
+  assert.strictEqual(m.w.eval('state').sel.netflix.items.map(i => i.title).join(), 'Mine');
+  assert.deepStrictEqual(m.errs, []);
+});
+test('check-in: a service you started keeps the price you typed for it', () => {
+  const seed = start => v2({ hulu: row('hulu', 'hulu', { price: 7.99, paying: false, items: [{ title: 'A show', hours: 5, earliest: 1 }] }) },
+    { startKey: keyFor(1), last: { key: keyFor(1), stop: [], start: [{ entry: 'hulu', id: start, name: 'Hulu' }], change: [], titles: [] } });
+  const same = mount(seed('hulu')), other = mount(seed('hulu-noads'));
+  [same, other].forEach(m => m.click(m.$('#ciApply')));
+  assert.deepStrictEqual([same.saved().sel.hulu.paying, same.saved().sel.hulu.price], [true, 7.99]);
+  assert.deepStrictEqual([other.saved().sel.hulu.tier, other.saved().sel.hulu.price], ['hulu-noads', PRICE['hulu-noads']], 'another price option has its own price');
+  assert.deepStrictEqual(same.errs.concat(other.errs), []);
+});
+test('check-in: a long list still gets asked next month', () => {
+  const seed = v2({ netflix: row('netflix', 'nf-std', { items: Array.from({ length: 60 }, (_, i) => ({ title: 'Show ' + i, hours: 1, earliest: 0 })) }) }, { startKey: '2026-11', H: 60 });
+  const dec = mount(seed, { date: '2026-12-05T12:00:00' });
+  dec.poke();
+  const jan = mount(dec.saved(), { date: '2027-01-05T12:00:00' });
+  assert.strictEqual(jan.txt('#checkin h2'), 'Did you do December’s plan?');
+  assert.strictEqual(jan.$$('#checkin [data-cifin]').length, 60, 'every title you could have finished');
+  assert.deepStrictEqual(dec.errs.concat(jan.errs), []);
+});
+test('Remind me each month: the first note is on the next 1st, also after the 20th and across the new year', () => {
+  [['2026-12-05', '20270101'], ['2026-12-20', '20270101'], ['2026-12-21', '20270101'], ['2026-12-31', '20270101'], ['2027-01-31', '20270201']].forEach(([day, first]) => {
+    const m = mount(v2({ netflix: row('netflix', 'nf-std', { items: [{ title: 'A show', hours: 10, earliest: 0 }] }) }), { date: day + 'T12:00:00' });
+    assert.match(m.w.eval('reminderIcs()'), new RegExp('\\r\\nDTSTART;VALUE=DATE:' + first + '\\r\\n'), day);
+    assert.deepStrictEqual(m.errs, []);
+  });
+});
+test('example: a bank file or your own service clears the example first, so both stay on your own list', () => {
+  const m = mount(v2({ hulu: row('hulu', 'hulu') }));
+  m.click(m.$('#loadExample'));
+  m.click(m.$('#sampleCsv'));
+  m.click(m.$('#addFound'));
+  assert.ok(m.$('#exBar').hidden, 'the example is gone');
+  assert.match(m.txt('#toast'), /^Example cleared\./);
+  assert.match(m.txt('#importOut'), /^Added 4 services\./);
+  assert.deepStrictEqual(Object.keys(m.saved().sel).sort(), ['disney', 'gamepass', 'hulu', 'netflix', 'psplus'], 'yours and the ones from the file');
+  m.click(m.$('#loadExample'));
+  m.$('#cName').value = 'My TV'; m.$('#cPrice').value = '5'; m.click(m.$('#cAdd'));
+  assert.match(m.txt('#toast'), /^Example cleared\. Added My TV/);
+  assert.ok(Object.values(m.saved().sel).some(s => s.name === 'My TV' && s.price === 5));
+  assert.deepStrictEqual(m.errs, []);
+});
+test('kept: unticking "I pay for it now", or removing and adding the service again, ends the Keep', () => {
+  const seed = v2({ netflix: row('netflix', 'nf-std', { items: [{ title: 'Later show', hours: 5, earliest: 3 }] }), hulu: row('hulu', 'hulu', { ci: 1, items: [{ title: 'A show', hours: 20, earliest: 0 }] }) });
+  const keepIt = () => { const m = mount(seed); m.click(m.$('#homeAnswer .al[data-entry=netflix] [data-pick=keep]')); assert.strictEqual(m.saved().keep.netflix, true); return m; };
+  const m = keepIt(), box = m.$('#subs .sub[data-id=netflix] [data-field=paying]');
+  box.checked = false; m.fire(box, 'change');
+  assert.strictEqual(m.txt('#homePay'), 'Bill today: $12.49 a month.', 'the same bill on both pages');
+  assert.deepStrictEqual([m.saved().sel.netflix.paying, m.saved().keep], [false, {}]);
+  assert.strictEqual(mount(m.saved()).$('#subs .sub[data-id=netflix] [data-field=paying]').checked, false, 'still unticked at the next visit');
+  const n = keepIt();
+  n.click(n.$('#subs .sub[data-id=netflix] [data-act=remove]'));
+  n.click(n.$('#chips [data-chip=netflix]'));
+  assert.deepStrictEqual(n.saved().keep, {}, 'added again: it starts clean');
+  assert.deepStrictEqual(m.errs.concat(n.errs), []);
 });
 test('no script errors on the long-running page', () => assert.deepStrictEqual(M.errs, []));
 

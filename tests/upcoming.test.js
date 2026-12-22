@@ -387,6 +387,22 @@ test('script: old releases are dropped and unverifiable ones are flagged without
     assert.strictEqual(t.hits.length, 0, 'no TV items, so no requests at all');
   } finally { t.srv.close(); }
 });
+test('script: a show past its 30 days is read once more before it is dropped, so a delayed one stays with its new date', async () => {
+  const eps = d => [1, 2, 3, 4].map(n => ep(2, n, d, 50));
+  const t = await fakeTvmaze({ 1: { body: show({}, eps('2026-11-05')) }, 2: { body: show({}, eps('2027-02-10')) }, 3: { body: show({}, eps('2027-01-08')) } });
+  try {
+    const d = data([tvItem({ id: 'out', title: 'Out', tvmazeId: 1, season: 2, date: '2026-11-04' }), tvItem({ id: 'late', title: 'Late', tvmazeId: 2, season: 2, date: '2026-11-05' }),
+      tvItem({ id: 'soon', title: 'Soon', tvmazeId: 3, season: 2, date: '2027-01-08' }), tvItem({ id: 'lost', title: 'Lost', tvmazeId: 99, season: 1, date: '2026-10-20' })]);
+    const r = await runScript(tmp(), d, ['--today', '2026-12-21'], t.base);
+    assert.strictEqual(r.code, 0, r.se);
+    assert.deepStrictEqual(JSON.parse(r.text).items.map(i => [i.id, i.date]), [['soon', '2027-01-08'], ['late', '2027-02-10']]);
+    assert.strictEqual(t.hits[0].id, 3, 'shows still to come are asked first');
+    assert.match(r.report, /`Late`\*\*\n  - `date: 2026-11-05 -> 2027-02-10`/);
+    assert.match(r.report, /## Removed[^\n]*\n\n- `Out` \(2026-11-05\)\n- `Lost` \(2026-10-20\)\n/);
+    assert.strictEqual((r.report.match(/`(Out|Lost)`/g) || []).length, 2, 'a dropped show is named once, under Removed');
+    assert.strictEqual(ghOut(r.out).unchecked, '0');
+  } finally { t.srv.close(); }
+});
 test('script: a show TVMaze no longer has is reported, kept, and does not fail the run', async () => {
   const t = await fakeTvmaze({ 2: { body: show({}, [ep(1, 1, '2026-10-20', 30)]) } });
   try {
@@ -407,6 +423,11 @@ test('script: when TVMaze is down it stops after 3 failures in a row, leaves the
     assert.strictEqual(r.text, JSON.stringify(d, null, 2) + '\n', 'file untouched');
     assert.ok(t.hits.length <= 6, 'requests sent: ' + t.hits.length + ' (3 shows, each tried twice)');
     assert.match(r.report, /stopped after 3 failures in a row/);
+    // weeks later, with an old stamp and a release to drop, the file still says when it was really checked
+    const late = await runScript(tmp(), data(items.concat(item({ id: 'old', title: 'Old', date: '2026-08-01' }))), ['--today', '2026-11-05'], t.base);
+    assert.strictEqual(late.code, 1);
+    assert.strictEqual(JSON.parse(late.text).checked, '2026-10-05', 'no new "checked" date when nothing was checked');
+    assert.strictEqual(ghOut(late.out).changed, 'false');
   } finally { t.srv.close(); }
 });
 test('script: the request cap is hard', async () => {
@@ -1107,6 +1128,8 @@ test('the publish step never overwrites a person\'s commits on bot/upcoming (run
   const botOnly = run({ FAKE_PR: '7', FAKE_WHO: BOT + '\\ntrue\\n' + BOT + '\\ntrue' });
   assert.strictEqual(botOnly.code, 0, botOnly.out);
   assert.match(botOnly.calls, new RegExp('git push --force-with-lease=bot/upcoming:' + OID + ' origin bot/upcoming\\ngh pr edit 7 --body-file scripts/.report.md'), 'a lease on the head that was checked');
+  assert.match(botOnly.calls, /gh pr edit 7 [^\n]*\ngh pr comment 7 --body This week's check is in\./, 'an edit or a push tells nobody; a comment does');
+  assert.doesNotMatch(none.calls, /gh pr comment/, 'a new pull request already tells people');
   assert.doesNotMatch(botOnly.out, /::warning::/);
   [['a person added a commit', BOT + '\\ntrue\\nmaintainer@example.com\\ntrue'], ['a person co-wrote it', BOT + '\\nhelper@example.com\\ntrue'], ['a person amended the bot\'s commit', BOT + '\\nfalse']].forEach(([why, who]) => {
     const r = run({ FAKE_PR: '7', FAKE_WHO: who });

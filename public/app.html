@@ -1830,7 +1830,7 @@ function load(raw){                                     // raw: a saved plan's d
       const up=(Array.isArray(S.up)?S.up:[]).filter(x=>typeof x==='string'&&CATALOG.some(c=>c.id===x&&sel[c.fam])).slice(0,50);
       if(e.length||up.length)state.skip={key:START_KEY,e:e,up:up};
     }
-    const L=s.last,str=x=>typeof x==='string'&&x.length<200,ok=a=>Array.isArray(a)&&a.length<=40;   // last month's to-do, for the check-in
+    const L=s.last,str=x=>typeof x==='string'&&x.length<=200,ok=a=>Array.isArray(a)&&a.length<=ITEMS_MAX;   // last month's to-do, for the check-in
     if(L&&typeof L==='object'&&/^\d{4}-\d{1,2}$/.test(String(L.key))&&ok(L.stop)&&ok(L.start)&&ok(L.change)&&ok(L.titles))
       state.last={key:String(L.key),
         stop:L.stop.filter(r=>r&&str(r.entry)&&own(sel,r.entry)&&str(r.name)).map(r=>({entry:r.entry,name:oneLine(r.name,200)})),
@@ -1852,6 +1852,7 @@ function nextColor(){
 // Add a service row (or return the one you have). tier defaults to the cheapest plan.
 function addFamily(fam,opts){
   if(!state.sel[fam]){
+    if(state.keep)delete state.keep[fam];                // added again: no old Keep
     if(state.skip){state.skip.e=(state.skip.e||[]).filter(x=>x!==fam);state.skip.up=(state.skip.up||[]).filter(id=>famOf(id)!==fam)}   // added again: no old Cancel
     const tier=(opts&&opts.tier&&famOf(opts.tier)===fam)?opts.tier:cheapest(fam);
     state.sel[fam]={id:fam,tier:tier,price:CATALOG.find(c=>c.id===tier).price,paying:true,items:[],ci:nextColor()};
@@ -2436,7 +2437,7 @@ function applyCheckin(){
   const snap=snapshot(),box=$('#checkin');
   const on=(k,i)=>{const c=box.querySelector('[data-ci="'+k+':'+i+'"]');return !c||c.checked};
   L.stop.forEach((r,i)=>{const x=state.sel[r.entry];if(x&&on('stop',i)&&!kept(r.entry))x.paying=false});
-  L.start.forEach((r,i)=>{const x=state.sel[r.entry];if(!x||!on('start',i))return;x.paying=true;const c=CATALOG.find(c=>c.id===r.id);if(c&&c.fam===x.id){x.tier=c.id;x.price=c.price}});
+  L.start.forEach((r,i)=>{const x=state.sel[r.entry];if(!x||!on('start',i))return;x.paying=true;const c=CATALOG.find(c=>c.id===r.id);if(c&&c.fam===x.id&&x.tier!==c.id){x.tier=c.id;x.price=c.price}});   // the same price option keeps the price you typed
   L.change.forEach((r,i)=>{const x=state.sel[r.entry],c=CATALOG.find(c=>c.id===r.toId);if(x&&c&&c.fam===x.id&&on('change',i)){x.tier=c.id;x.price=c.price;x.paying=true}});
   L.titles.forEach((t,i)=>{
     const b=box.querySelector('[data-cifin="'+i+'"]'),x=state.sel[t.entry];
@@ -2717,9 +2718,10 @@ function openPlanText(text){
   return true;
 }
 // "Remind me each month": a calendar file made on this phone or computer, nothing is sent anywhere. It repeats on
-// the 1st for a year, from next month; the first month's to-do is in its note.
+// the 1st for a year, from the next 1st (after the 20th the plan starts on that day, so not a month later); the next
+// change is in its note.
 function reminderIcs(){
-  const nx=lastNow.next,d=new Date(startDate.getFullYear(),startDate.getMonth()+1,1),e=new Date(d.getFullYear(),d.getMonth(),2);
+  const nx=lastNow.next,d=new Date(now.getFullYear(),now.getMonth()+1,1),e=new Date(d.getFullYear(),d.getMonth(),2);
   const ymd=x=>x.getFullYear()+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0');
   // RFC 5545 text: \ ; , escaped, a line break is a literal \n, other control characters are dropped,
   // so a name from a saved file can never start a line of its own
@@ -2771,10 +2773,10 @@ const qEsPlan=t=>String(t).replace(/\(No Ads\)/g,'(sin anuncios)').replace(/\bNo
 let toastT;
 // A toast can carry an Undo: it puts back the state from before the action.
 function toast(msg,undoSnap){
-  const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);
+  const t=$('#toast'),inEx=exBackup!=null;t.textContent=msg;t.hidden=false;clearTimeout(toastT);
   if(undoSnap){
     const b=document.createElement('button');b.type='button';b.className='undo';b.textContent=L('Undo','Deshacer');
-    b.addEventListener('click',()=>{if(typeof undoSnap==='function'){t.hidden=true;undoSnap();return}restore(undoSnap);t.hidden=true;$('#viewTitle').focus({preventScroll:true});toast(L('Put back','Cambio deshecho'))});   // the button is about to vanish, so focus goes to the page title
+    b.addEventListener('click',()=>{if(typeof undoSnap==='function'){t.hidden=true;undoSnap();return}if(!inEx)exBackup=null;restore(undoSnap);t.hidden=true;$('#viewTitle').focus({preventScroll:true});toast(L('Put back','Cambio deshecho'))});   // the button is about to vanish, so focus goes to the page title
     t.appendChild(document.createTextNode(' '));t.appendChild(b);
   }
   toastT=setTimeout(()=>{t.hidden=true},undoSnap?20000:Math.max(4000,msg.split(' ').length*600));   // time enough to read the message and find Undo; slow readers need about 0.6 s a word
@@ -2802,12 +2804,13 @@ function addCustom(){
   const price=priceNum($('#cPrice').value);
   if(!name){$('#cName').focus();return}
   if(!(price>=0)){$('#cPrice').focus();toast(L('Enter a monthly price','Escribe el precio al mes'));return}
+  const left=leaveExample();                             // your own service goes on your own list, as a title does
   const full=customFull();if(full){toast(full);return}
   addCustomService(name,Math.round(price*100)/100);
   $('#cName').value='';$('#cPrice').value='';
   save();renderAll();
   const row=document.querySelector('#subs .sub:first-child');if(row&&row.scrollIntoView)row.scrollIntoView({block:'center'});   // on a phone the new row is below the fold, and the toast covers the bottom
-  toast(L('Added '+name,'Agregaste '+name));
+  toast((left?L('Example cleared. ','Ejemplo quitado. '):'')+L('Added '+name,'Agregaste '+name));
 }
 // A price typed in a box: "£9.99", "$7.5", "9,99" or "1,299.00" all read as numbers.
 const priceNum=v=>{const t=String(v||'').replace(/[^0-9.,]/g,'');return parseFloat(/,\d{1,2}$/.test(t)&&t.indexOf('.')<0?t.replace(',','.'):t.replace(/,/g,''))};
@@ -2827,7 +2830,7 @@ $('#subs').addEventListener('change',e=>{
     s.tier=e.target.value;s.price=CATALOG.find(c=>c.id===s.tier).price;
     save();renderAll();
     const sel=document.querySelector('.sub[data-id="'+CSS.escape(s.id)+'"] [data-field="tier"]');if(sel)sel.focus();
-  }else if(f==='paying'){s.paying=e.target.checked;touch()}
+  }else if(f==='paying'){s.paying=e.target.checked;if(!s.paying&&state.keep)delete state.keep[s.id];touch()}   // not paid for: not kept either
 });
 $('#subs').addEventListener('input',e=>{
   if(e.target.dataset.field!=='price')return;
@@ -3396,6 +3399,7 @@ function updateAddBtn(){
 function addFound(){
   if(!importRes)return;
   const items=importRes.found.concat(importRes.others);
+  if(leaveExample())toast(L('Example cleared.','Ejemplo quitado.'));   // your bank file goes on your own list, not on the made-up one
   let n=0,over=0;
   document.querySelectorAll('#importOut [data-found]').forEach(b=>{
     if(!b.checked)return;
