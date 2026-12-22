@@ -3780,10 +3780,35 @@ test('a weekly season with no running time listed is sized by its episodes, and 
   m.w.eval("qPickUpcoming(upcoming.items.find(i=>i.id==='wk'))");
   const sel = m.saved().sel, key = Object.keys(sel)[0];
   assert.strictEqual(sel[key].items[0].hours, 11.5);
-  assert.match(m.txt('#homeAnswer'), /April/, 'the finale is Apr 15, not in January: ' + m.txt('#homeAnswer').slice(0, 300));
+  assert.match(m.txt('#homeAnswer'), /Keep it until April/, 'the finale is Apr 15, not in January: ' + m.txt('#homeAnswer').slice(0, 300));
   // the plan starts in January, so the summary must not call that bill this month's
   assert.doesNotMatch(m.txt('#toast'), /This month: \$[1-9]/);
   assert.deepStrictEqual(m.errs, []);
+});
+test('a weekly season TVMaze lists only the premiere of is still planned to its finale, saved plans included', async () => {
+  const pitt = over => Object.assign({ id: 'p3', title: 'Hospital', kind: 'tv', service: 'max', channel: 'HBO Max', subs: ['max'], date: '2027-01-07', confidence: 'confirmed', hours: null, episodes: 15, release: 'weekly', season: 3, tvmazeId: 7301, checked: '2026-12-22' }, over);
+  const tv = resp(200, { id: 7301, name: 'Hospital', status: 'Running', premiered: '2025-01-09', averageRuntime: 50, webChannel: { name: 'HBO Max' }, _embedded: { episodes: [
+    { season: 2, number: 1, airdate: '2026-01-08', runtime: 50 }, { season: 3, number: 1, airdate: '2027-01-07', runtime: null }] } });
+  const at = { date: '2026-12-22T12:00:00' }, net = up => stub([[/shows\/7301\?/, tv]], { checked: '2026-12-22', items: [up] });
+  const item = m => m.saved().sel.max.items[0], n = i => (i.air || []).reduce((t, x) => t + x[1], 0);
+  // the list has no pattern yet: one date is all there is, and it is only an estimate
+  const a = mount(v2({}, { startKey: '2026-12' }), Object.assign({ fetch: net(pitt({ release: undefined })) }, at));
+  await sleep(30);
+  a.w.eval("qPickUpcoming(upcoming.items[0])");
+  await sleep(60);
+  assert.ok(n(item(a)) === 1 && item(a).airEst === true, 'not taken for the whole season: ' + JSON.stringify(item(a)));
+  // saved like that by an earlier version, as if final, with the old flat guess: the next visit repairs it
+  const old = a.saved(); delete old.sel.max.items[0].airEst; old.sel.max.items[0].hours = 8;
+  const b = mount(old, Object.assign({ fetch: net(pitt()) }, at));
+  await sleep(60);
+  assert.ok(n(item(b)) === 15 && item(b).ends === '2027-04-15' && item(b).hours === 11.5, JSON.stringify(item(b)));
+  assert.match(b.txt('#homeAnswer'), /Keep it until April/);
+  // hours you typed stay yours
+  const mine = JSON.parse(JSON.stringify(old)); mine.sel.max.items[0].hours = 20; delete mine.sel.max.items[0].hoursGuess;
+  const c = mount(mine, Object.assign({ fetch: net(pitt()) }, at));
+  await sleep(60);
+  assert.ok(item(c).hours === 20 && n(item(c)) === 15, JSON.stringify(item(c)));
+  assert.deepStrictEqual(a.errs.concat(b.errs, c.errs), []);
 });
 test('no script errors on the long-running page', () => assert.deepStrictEqual(M.errs, []));
 
