@@ -1534,6 +1534,7 @@ function tvAir(show,season,today){
   for(let k=1;k<=undated;k++)dates.push(new Date(last+k*7*86400000).toISOString().slice(0,10));   // no date yet: one a week, the usual pattern
   return Object.assign(airOf(dates),{est:undated>0,season:sum.season||null});
 }
+const airCount=a=>Array.isArray(a)?a.reduce((t,x)=>t+x[1],0):0;   // episodes in a schedule
 function airOf(dates){                                   // dates -> episodes by month, and the last one
   const by={};dates.forEach(d=>{const k=d.slice(0,7);by[k]=(by[k]||0)+1});
   return{air:Object.keys(by).sort().slice(0,24).map(k=>[k,by[k]]),ends:dates[dates.length-1]};
@@ -2749,12 +2750,12 @@ function enrichAir(){                                    // sends only the show'
       }
       if(it.air&&!it.airEst)return;
       const a=tvAir(json,it.season,todayIso());if(!a)return;
+      const n=airCount(a.air),part=it.episodes>n&&a.ends>=todayIso();   // TVMaze often lists only the premiere at first: not the whole season yet
       if(it.air){                                        // our estimate: only that season's own dates replace it
         if(a.est||!it.season||a.season!==it.season)return;
-        const n=a.air.reduce((t,x)=>t+x[1],0);
-        if(n<it.air.reduce((t,x)=>t+x[1],0)&&!(a.ends<todayIso()&&it.ends<todayIso()))return;   // fewer listed than announced: TVMaze may list only the first few, until its list and our estimate have both ended
+        if(n<airCount(it.air)&&!(a.ends<todayIso()&&it.ends<todayIso()))return;   // fewer listed than announced: TVMaze may list only the first few, until its list and our estimate have both ended
       }
-      it.air=a.air;it.ends=a.ends;if(a.est)it.airEst=true;else delete it.airEst;if(a.season)it.season=a.season;changed=true;
+      it.air=a.air;it.ends=a.ends;if(a.est||part)it.airEst=true;else delete it.airEst;if(a.season)it.season=a.season;changed=true;
     }));
     if(changed){save();renderPlan();renderQueue()}       // not renderAll: nothing you are typing is redrawn
   };
@@ -2763,6 +2764,22 @@ function enrichAir(){                                    // sends only the show'
     airTried.add(id);
     try{tvRequest(TV_BASE+'/shows/'+id+'?embed=episodes',null).then(res=>{if(res.json){if(tvShowCache.size>30)tvShowCache.clear();tvShowCache.set(id,res.json)}use(id,res.json)}).catch(()=>{})}catch(e){}
   });
+}
+// A weekly season saved with fewer episodes than announced (added before its pattern was known, or while TVMaze listed
+// only the premiere) gets the pattern from the release list, so its service is not dropped after episode 1.
+function healAir(){
+  if(exBackup!=null)return;
+  let changed=false;
+  Object.values(state.sel).forEach(x=>x.items.forEach(it=>{
+    if(!Number.isInteger(it.tv)||it.live||(it.ends&&it.ends<todayIso()))return;
+    const u=upcoming.items.find(i=>i.kind==='tv'&&i.release==='weekly'&&i.tvmazeId===it.tv&&(!it.season||i.season===it.season));
+    if(!u||!(u.episodes>airCount(it.air)))return;
+    const a=releaseAir(u.date,u.episodes,u.release,u.firstDrop,u.perWeek,u.finale);if(!a)return;
+    it.air=a.air;it.ends=a.ends;it.airEst=true;it.episodes=u.episodes;if(u.season)it.season=u.season;
+    if(it.hoursGuess)it.hours=defaultHours(u);
+    changed=true;
+  }));
+  if(changed){save();renderPlan()}
 }
 function touch(){save();renderPlan();renderSubsTotal()}
 // A catalog name or price option in Spanish: "Netflix Standard" reads "Netflix Estándar", "Hulu (No Ads)" "Hulu (sin anuncios)".
@@ -3701,7 +3718,7 @@ function loadUpcoming(){
     const items=Array.isArray(d&&d.items)?d.items.filter(validUpcoming):[];
     items.forEach(it=>{if(Array.isArray(it.subs))it.subs=it.subs.filter(id=>CATALOG.some(c=>c.id===id)||Object.prototype.hasOwnProperty.call(US_FAM,id));else delete it.subs});   // US ids stay: eligibleTiers maps them
     upcoming={status:'ok',items:items,checked:typeof (d&&d.checked)==='string'?d.checked:null};
-    renderSoon();renderQueue();
+    healAir();renderSoon();renderQueue();
   }).catch(()=>{upcoming={status:'error',items:[],checked:null};renderSoon()});
 }
 const soonVisible=()=>{const t=todayIso();return upcoming.items.filter(it=>it.kind==='sport'?COUNTRY==='US'&&it.ends>=t:dayDiff(t,dueIso(it.date))>=-30)};   // the same window for the list and the chip counts
@@ -3866,7 +3883,7 @@ function soonAdd(id,choice,hoursStr){
   if(it.kind==='tv'&&Number.isInteger(it.episodes)&&it.episodes>0)item.episodes=it.episodes;
   if(it.confidence!=='confirmed')item.unconfirmed=true;
   if(Number.isInteger(it.tvmazeId)){item.tv=it.tvmazeId;if(Number.isInteger(it.season))item.season=it.season;
-    if(was&&was.item.tv===item.tv&&was.item.air&&!was.item.airEst){item.air=was.item.air;if(was.item.ends)item.ends=was.item.ends;if(was.item.season)item.season=was.item.season}}   // Change keeps TVMaze's air dates
+    if(was&&was.item.tv===item.tv&&was.item.air&&!was.item.airEst&&!(it.release==='weekly'&&airCount(was.item.air)<it.episodes)){item.air=was.item.air;if(was.item.ends)item.ends=was.item.ends;if(was.item.season)item.season=was.item.season}}   // Change keeps TVMaze's air dates
   if(it.kind==='sport'){const a=sportAir(it);if(a){item.air=a.air;item.ends=a.ends;item.live=true}}   // a sports season: its games month by month, live
   if(it.kind==='tv'&&!item.air){const a=releaseAir(it.date,it.episodes,it.release,it.firstDrop,it.perWeek,it.finale);   // a weekly season: planned week by week, from today's date and pattern
     if(a){item.air=a.air;item.ends=a.ends;item.airEst=true}
