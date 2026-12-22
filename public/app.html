@@ -2091,6 +2091,24 @@ function renderPlanCore(){
     return moves.join('. ')+'.';
   };
   const moveText=MONTHS.map((_,m)=>m?movesAt(m):'');
+  // A service that starts for something out late that month: name the day, so nobody pays from the 1st and waits.
+  // Only when everything it is for that month comes out then, a week or more in. {name, day, title} or null.
+  const waitAt=(id,m)=>{
+    const x=paidOf(m).get(id),b=x&&mc[m].bundle[x.fam];
+    if(!x||m&&[...paidOf(m-1)].some(([o,v])=>o===id||x.fam&&v.fam===x.fam&&coversOf(o).includes(id)))return null;   // already paid for
+    let day=null,title='';
+    for(let i=0;i<svcs.length;i++){
+      if(!(res.grid[i][m]>0)||!(svcs[i].id===id||coversOf(id).includes(svcs[i].id)||b&&b.id===id&&svcs[i].entry===x.fam))continue;
+      for(const it of inPlan[i].items){
+        if(liveOver(it)||(+it.earliest||0)>m)continue;
+        const d=outDayOf(it);
+        if(!d||monthKeyIdx(d)!==m)return null;            // out before, or we do not know the day
+        if(!day||d<day){day=d;title=it.title}
+      }
+    }
+    return day&&+day.slice(8)>7&&day>todayIso()?{name:x.name,day:day,title:title}:null;
+  };
+  const waitsIn=m=>[...paidOf(m).keys()].map(id=>waitAt(id,m)).filter(Boolean);
   let next=null;
   for(let m=1;m<12&&!next;m++)if(moveText[m])next={m:m,text:moveText[m]};
 
@@ -2167,7 +2185,7 @@ function renderPlanCore(){
     H:H,used:use0.reduce((a,x)=>a+x.h,0),fill:[...fillE].map(e=>entryName(state.sel[e]||{id:e})),others:others,
     outNow:svcs.some(x=>x.chunks.some(c=>c.earliest===0)),
     stop:paused.map(s=>Object.assign(why(s),{back:backIn(s.id),skip:skipE(s.entry)})).concat(off.filter(s=>!paused.includes(s)).map(s=>Object.assign(why(s),famBack(s),{skip:skipE(s.entry)}))),
-    start:subRows.map(why),later:notNow,change:chObj,keep:keepRows.map(s=>Object.assign(why(s),{kept:!!s.kept})),next:null};
+    start:subRows.map(s=>Object.assign(why(s),{wait:waitAt(s.id,0)})),later:notNow,change:chObj.map(c=>Object.assign(c,{wait:c.kind==='Upgrade'?waitAt(c.toId,0):null})),keep:keepRows.map(s=>Object.assign(why(s),{kept:!!s.kept})),next:null};
   lastNow.next=next?{m:next.m,text:next.text}:null;
   lastNow.trial={};                                      // a free trial on a service you start this month (new members only)
   for(const [id,x] of paidOf(0)){const f=x.fam||id,s=own(state.sel,f)&&state.sel[f];if(TRIALS[id]>0&&s&&!s.paying&&!s.had&&!kept(f))lastNow.trial[f]=TRIALS[id]}
@@ -2274,7 +2292,7 @@ function renderPlanCore(){
     const c=monthCost[m],free=c<0.005,tail=!moveText[m]&&end===11&&free&&res.unfinished<0.5;
     if(tail)listDone=true;
     const eps=[],games=[];for(let k=m;k<=end;k++){epsAt(k).forEach(t=>{if(!eps.includes(t))eps.push(t)});epsAt(k,true).forEach(t=>{if(!games.includes(t))games.push(t)})}
-    const what=moveText[m]||(free?L('Nothing to pay.','Nada que pagar.'):L('No change.','Sin cambios.')),sub=join2(tail?L('Your list is done.','Ya terminaste tu lista.'):free?'':payFor(m),join2(eps.length?L('New episodes: '+namesFor(eps)+'.','Episodios nuevos: '+namesFor(eps)+'.'):'',games.length?L('Live: '+namesFor(games)+'.','En vivo: '+namesFor(games)+'.'):''));
+    const what=moveText[m]||(free?L('Nothing to pay.','Nada que pagar.'):L('No change.','Sin cambios.')),waits=waitsIn(m).map(w=>w.name+':'+waitWord(w).replace(/^ (.)/,(_,c)=>' '+c.toLowerCase())).join(' '),sub=join2(tail?L('Your list is done.','Ya terminaste tu lista.'):free?'':join2(waits,payFor(m)),join2(eps.length?L('New episodes: '+namesFor(eps)+'.','Episodios nuevos: '+namesFor(eps)+'.'):'',games.length?L('Live: '+namesFor(games)+'.','En vivo: '+namesFor(games)+'.'):''));
     nmRows+='<li class="nm-r'+(free?' zero':'')+(free&&!moveText[m]?' free':'')+'" data-from="'+m+'" data-to="'+end+'">'+mLab(m,end)+'<span class="nm-t"><b>'+esc(what)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span><span class="nm-c">'+moneyM(c)+'</span></li>';
     m=end;
   }
@@ -2357,6 +2375,8 @@ function itemChunks(it,skip){
 const liveOver=it=>!!it.live&&itemHours(it)<0.01;   // a season with no games left in the plan
 const itemHours=it=>it.live&&Array.isArray(it.air)?itemChunks(it,0).reduce((a,c)=>a+c.hours,0):(+it.hours||0);   // a season's games still to come
 const monOnly=m=>MONTHS[m].name;
+const outDayOf=it=>{const t=String(it.title).toLowerCase(),u=upcoming.items.find(x=>oneLine(x.title,200).toLowerCase()===t);return u&&u.date.length===10?u.date:null};   // the day it comes out, when New releases knows it
+const waitWord=w=>w?L(' Wait until '+upLabel(w.day)+', when '+w.title+' comes out.',' Espera hasta el '+upLabel(w.day)+', cuando sale '+w.title+'.'):'';
 const forTitles=r=>r.items&&r.items.length?L('For '+titlesFor(r.items)+'.','Para '+titlesFor(r.items)+'.'):'';
 const join2=(a,b)=>a&&b?a+' '+b:a||b;
 const hrsWord=h=>{const r=Math.round(h);return r<1?L('Under 1 hour','Menos de 1 hora'):r===1?L('1 hour','1 hora'):L(r+' hours',r+' horas')};   // whole hours read easier
@@ -2488,9 +2508,9 @@ function renderHomeAnswer(){
   N.stop.forEach(r=>{put(r,lineFor('cancel',r,r.name,r.skip?L('Your pick: not '+tm+'.','Tu elección: no '+tm+'.')+backIn(r,L('Start again','Vuelve a empezar')):stopWhy(N,r),seg(r,[L('Keep','Mantener'),'keep'],[L('Cancel','Cancelar'),'cancel'],1)))});
   (N.later||[]).forEach(r=>{const up=r.kind==='upgrade';put(r,lineFor('start',r,r.name,L('Your pick: not '+tm+'.','Tu elección: no '+tm+'.')+backIn(r,L(up?'Upgrade':'Start',up?'Sube':'Empieza')),seg(r,[L(up?'Upgrade':'Start',up?'Subir':'Empezar'),up?'upgrade':'start'],[L('Not now','Ahora no'),up?'notnowup':'notnow'],1)))});
   const trialWord=r=>{const d=N.trial&&own(N.trial,r.entry)?N.trial[r.entry]:0;return d?L(' New members get '+d+' days free.',' Los nuevos miembros tienen '+d+' días gratis.'):''};
-  N.start.forEach(r=>{put(r,lineFor('start',r,r.name,useWhy(r)+trialWord(r),seg(r,[L('Start','Empezar'),'start'],[L('Not now','Ahora no'),'notnow'],0)))});
+  N.start.forEach(r=>{put(r,lineFor('start',r,r.name,useWhy(r)+waitWord(r.wait)+trialWord(r),seg(r,[L('Start','Empezar'),'start'],[L('Not now','Ahora no'),'notnow'],0)))});
   N.change.forEach(r=>{const up=r.kind==='Upgrade',rr={entry:r.entry,id:r.toId,name:L(up?r.from+' to '+r.to:'from '+r.from+' to '+r.to,'De '+r.from+' a '+r.to)};
-    put(rr,lineFor('change',rr,r.to,L((r.items.length?'For '+titlesFor(r.items)+'. ':'')+(up?'Bigger price option.':'Cheaper price option.'),(r.items.length?'Para '+titlesFor(r.items)+'. ':'')+(up?'Opción de precio más completa.':'Opción de precio más barata.')),(up&&!r.canWait?seg1(rr,L('Upgrade','Subir'),'upgrade'):seg(rr,[L(up?'Upgrade':'Step down',up?'Subir':'Bajar'),up?'upgrade':'stepdown'],[L(up?'Not now':'Keep as is',up?'Ahora no':'Dejar igual'),up?'notnowup':'keepasis'],0))))});
+    put(rr,lineFor('change',rr,r.to,L((r.items.length?'For '+titlesFor(r.items)+'. ':'')+(up?'Bigger price option.':'Cheaper price option.'),(r.items.length?'Para '+titlesFor(r.items)+'. ':'')+(up?'Opción de precio más completa.':'Opción de precio más barata.'))+waitWord(r.wait),(up&&!r.canWait?seg1(rr,L('Upgrade','Subir'),'upgrade'):seg(rr,[L(up?'Upgrade':'Step down',up?'Subir':'Bajar'),up?'upgrade':'stepdown'],[L(up?'Not now':'Keep as is',up?'Ahora no':'Dejar igual'),up?'notnowup':'keepasis'],0))))});
   N.keep.forEach(r=>{put(r,lineFor('keep',r,r.name,r.kept?L('Your pick: keep it every month.','Tu elección: mantenlo cada mes.'):useWhy(r),seg(r,[L('Keep','Mantener'),'keep'],[L('Cancel','Cancelar'),'cancel'],0)))});
   const lis=out.sort((a,b)=>a.i-b.i).map(x=>x.h).join('');
   const exNote=exBackup!=null?L('<p class="ans-exnote">Made-up example.</p>','<p class="ans-exnote">Ejemplo inventado.</p>'):'';
@@ -3719,6 +3739,7 @@ function loadUpcoming(){
     items.forEach(it=>{if(Array.isArray(it.subs))it.subs=it.subs.filter(id=>CATALOG.some(c=>c.id===id)||Object.prototype.hasOwnProperty.call(US_FAM,id));else delete it.subs});   // US ids stay: eligibleTiers maps them
     upcoming={status:'ok',items:items,checked:typeof (d&&d.checked)==='string'?d.checked:null};
     healAir();renderSoon();renderQueue();
+    if(Object.values(state.sel).some(x=>x.items.some(outDayOf)))renderPlan();   // the day a service is worth starting
   }).catch(()=>{upcoming={status:'error',items:[],checked:null};renderSoon()});
 }
 const soonVisible=()=>{const t=todayIso();return upcoming.items.filter(it=>it.kind==='sport'?COUNTRY==='US'&&it.ends>=t:dayDiff(t,dueIso(it.date))>=-30)};   // the same window for the list and the chip counts
