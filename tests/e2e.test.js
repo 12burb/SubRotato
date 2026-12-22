@@ -1968,7 +1968,7 @@ test('lines: Cancel on a Keep line skips it this month and its show moves later;
   assert.strictEqual(m.saved().skip.key, m.saved().startKey);
   assert.ok(ansLines(m).includes('Cancel | Netflix Standard | Your pick: not ' + tm(m) + '. Start again in ' + mon(m, 1) + '.'), ansLines(m).join(' || '));
   assert.match(m.txt('#toast'), /^You skip Netflix (this|next) month\..*Undo$/);   // after the 20th the plan starts next month
-  assert.match(m.txt('#homeAnswer .ans-changed'), /^Your plan changed\. This month: \$[\d.]+ \(was \$19\.99\)\./, 'the money is in the note');
+  assert.match(m.txt('#homeAnswer .ans-changed'), /^Your plan changed\. (This|Next) month: \$[\d.]+ \(was \$19\.99\)\./, 'the money is in the note');
   assert.ok(m.$('#homeAnswer .al.is-new .al-new'), 'the changed lines are tagged');
   m.click(m.$('#homeAnswer .al[data-entry=netflix] [data-pick=keep]'));
   assert.ok(!('skip' in m.saved()), 'back to our pick for Netflix');
@@ -2037,11 +2037,11 @@ test('updates: a change made on another page is said on that page, with a dot on
   assert.ok(m.$('#ansNote').hidden);
   m.$('#hrs').value = '40'; m.fire(m.$('#hrs'), 'input');
   assert.ok(!m.$('#ansNote').hidden, 'said right where you are');
-  assert.match(m.txt('#ansNote'), /^Your answer changed\. This month: \$[\d.]+ \(was \$19\.99\)\..* See what to do$/);
+  assert.match(m.txt('#ansNote'), /^Your answer changed\. (This|Next) month: \$[\d.]+ \(was \$19\.99\)\..* See what to do$/);
   assert.ok(m.$('.nav [data-go=home]').classList.contains('news'), 'a dot on Your plan');
   m.click(m.$('#ansNote [data-go=home]'));
   assert.ok(isVisible(m, 'home'));
-  assert.match(m.txt('#homeAnswer .ans-changed'), /^Your plan changed\. This month: /, 'still there when you arrive');
+  assert.match(m.txt('#homeAnswer .ans-changed'), /^Your plan changed\. (This|Next) month: /, 'still there when you arrive');
   assert.ok(!m.$('.nav [data-go=home]').classList.contains('news'));
   m.click(m.$('.nav [data-go=list]'));
   assert.ok(m.$('#ansNote').hidden, 'once seen, it is not news any more');
@@ -2125,7 +2125,7 @@ test('updates: your first title says what you paid before; a list-less answer ha
   const m = mount(v2({ netflix: row('netflix', 'nf-std') }));
   assert.ok(!m.$('#homeAnswer .al-new'), 'nothing to compare a first answer with');
   m.addBar({ title: 'Show', svc: 'netflix', hours: 10 });
-  assert.match(m.txt('#homeAnswer .ans-changed'), /This month: \$19\.99 \(was \$19\.99\)|Netflix Standard: Keep \(was Cancel\)\./);
+  assert.match(m.txt('#homeAnswer .ans-changed'), /(?:This|Next) month: \$19\.99 \(was \$19\.99\)|Netflix Standard: Keep \(was Cancel\)\./);
   assert.doesNotMatch(m.txt('#homeAnswer .ans-changed'), /was \$0\)/);
   const h = mount(v2({ hulu: row('hulu', 'hulu', { paying: false, items: [{ title: 'Hulu show', hours: 10, earliest: 0 }] }) }));
   h.click(h.$('#homeAnswer [data-pick=notnow]'));
@@ -2599,7 +2599,7 @@ test('hours: a one-tap add keeps the row\'s season; an old save uses its estimat
   m.click(m.$$('#qSugg [role=option]').find(o => /Third Season/.test(o.textContent)));
   await sleep(60);
   const it = m.saved().sel.max.items[0];
-  assert.ok(it.season === 3 && it.hoursGuess === true && it.hours === 8, 'season 3 is not on TVMaze yet: never the total of seasons 1 and 2: ' + JSON.stringify(it));
+  assert.ok(it.season === 3 && it.hoursGuess === true && it.hours === 11.5, 'season 3 is not on TVMaze yet: never the total of seasons 1 and 2: ' + JSON.stringify(it));
   // saved by an earlier version: an estimate of 12 and no count; TVMaze lists 6 (4 aired, 2 ahead)
   const m0 = mount(), est = JSON.parse(JSON.stringify(m0.w.eval("releaseAir('" + isoOffset(-21) + "',12,'weekly',1)")));
   const old = { title: 'Old Save', hours: 5, earliest: 0, tv: 7102, season: 1, hoursGuess: true, airEst: true, air: est.air, ends: est.ends };
@@ -3767,6 +3767,23 @@ test('kept: unticking "I pay for it now", or removing and adding the service aga
   n.click(n.$('#chips [data-chip=netflix]'));
   assert.deepStrictEqual(n.saved().keep, {}, 'added again: it starts clean');
   assert.deepStrictEqual(m.errs.concat(n.errs), []);
+});
+test('a weekly season with no running time listed is sized by its episodes, and its service is kept to the finale', async () => {
+  const up = { checked: '2026-12-22', items: [
+    { id: 'wk', title: 'Weekly Fifteen', kind: 'tv', service: 'max', channel: 'HBO Max', subs: ['max'], date: '2027-01-07', confidence: 'confirmed', hours: null, episodes: 15, release: 'weekly', checked: '2026-12-22' },
+    { id: 'an', title: 'Anime Twelve', kind: 'tv', anime: true, service: 'max', channel: 'HBO Max', subs: ['max'], date: '2027-01-07', confidence: 'confirmed', hours: null, episodes: 12, checked: '2026-12-22' },
+    { id: 'un', title: 'Unknown Length', kind: 'tv', service: 'max', channel: 'HBO Max', subs: ['max'], date: '2027-01-07', confidence: 'confirmed', hours: null, checked: '2026-12-22' }] };
+  const m = mount(v2({}, { startKey: '2026-12' }), { date: '2026-12-22T12:00:00', fetch: stub([], up) });
+  await sleep(30);
+  const hours = id => m.w.eval("defaultHours(upcoming.items.find(i=>i.id==='" + id + "'))");
+  assert.deepStrictEqual(['wk', 'an', 'un'].map(hours), [11.5, 5, 8], '45 minutes an episode, 24 for anime, a flat guess only when nothing is known');
+  m.w.eval("qPickUpcoming(upcoming.items.find(i=>i.id==='wk'))");
+  const sel = m.saved().sel, key = Object.keys(sel)[0];
+  assert.strictEqual(sel[key].items[0].hours, 11.5);
+  assert.match(m.txt('#homeAnswer'), /April/, 'the finale is Apr 15, not in January: ' + m.txt('#homeAnswer').slice(0, 300));
+  // the plan starts in January, so the summary must not call that bill this month's
+  assert.doesNotMatch(m.txt('#toast'), /This month: \$[1-9]/);
+  assert.deepStrictEqual(m.errs, []);
 });
 test('no script errors on the long-running page', () => assert.deepStrictEqual(M.errs, []));
 

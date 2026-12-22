@@ -2471,7 +2471,7 @@ function renderHomeAnswer(){
     });
     gone.forEach(([n,g])=>bits.push(N.firstPaid&&N.firstPaid[g.e]!=null?L(n+' comes later. See step 4.',n+' llega después. Mira el paso 4.'):L(n+': not needed.',n+': no hace falta.')));
     if(prevSig.next!=null&&N.kind==='plan'&&prevSig.next!==nextSig)bits.push(L('Your next months changed.','Tus próximos meses cambiaron.'));   // step 4 moved, even if this month did not
-    const dp=Math.abs(prevSig.pay-N.pay)>0.004?L('This month: '+moneyM(N.pay)+' (was '+moneyM(prevSig.pay)+').','Este mes: '+moneyM(N.pay)+' (antes '+moneyM(prevSig.pay)+').'):'';
+    const dp=Math.abs(prevSig.pay-N.pay)>0.004?L((windowIsNow?'This month: ':'Next month: ')+moneyM(N.pay)+' (was '+moneyM(prevSig.pay)+').',(windowIsNow?'Este mes: ':'El próximo mes: ')+moneyM(N.pay)+' (antes '+moneyM(prevSig.pay)+').'):'';
     if(bits.length||dp){homeChange=[dp].concat(bits.slice(0,2)).filter(Boolean).join(' ')+(bits.length>2?L(' And more.',' Y más.'):'');changed=homeChange===L('Your next months changed.','Tus próximos meses cambiaron.')?L('<p class="ans-changed"><b>Your next months changed.</b> See step 4.</p>','<p class="ans-changed"><b>Tus próximos meses cambiaron.</b> Mira el paso 4.</p>'):L('<p class="ans-changed"><b>Your plan changed.</b> '+esc(homeChange)+'</p>','<p class="ans-changed"><b>Tu plan cambió.</b> '+esc(homeChange)+'</p>')}
   }
   if(seen||!prevSig)prevSig={m:sig,pay:N.kind==='nolist'?N.nowMonth:N.pay,next:N.kind==='plan'?nextSig:null};   // with no list yet, "was" is today's bill
@@ -3709,7 +3709,7 @@ function soonItems(){
   return soonVisible().filter(it=>soonFilter==='all'||(SOON_EXTRA[soonFilter]?SOON_EXTRA[soonFilter][1](it):it.kind===soonFilter)).sort((a,b)=>shownDate(a)<shownDate(b)?-1:shownDate(a)>shownDate(b)?1:0);
 }
 const sportHours=it=>{const a=sportAir(it);return a?Math.max(0.5,Math.round(a.air.reduce((t,x)=>t+x[1],0)*it.gameHours*2)/2):2};   // every game left, at gameHours each
-const defaultHours=it=>it.kind==='sport'?sportHours(it):it.hours>0?Math.max(0.5,Math.round(it.hours*2)/2):it.kind==='tv'&&it.anime===true&&it.episodes>0?Math.max(0.5,Math.round(it.episodes*24/60*2)/2):(it.kind==='game'?20:it.kind==='tv'?8:2);   // 6.6 reads as 6.5; an anime episode runs about 24 minutes
+const defaultHours=it=>it.kind==='sport'?sportHours(it):it.hours>0?Math.max(0.5,Math.round(it.hours*2)/2):it.kind==='tv'&&it.episodes>0?Math.max(0.5,Math.round(it.episodes*(it.anime===true?24:45)/60*2)/2):(it.kind==='game'?20:it.kind==='tv'?8:2);   // 6.6 reads as 6.5; an anime episode runs about 24 minutes, any other about 45
 /* ---------- subscription plans for upcoming games and shows ---------- */
 // The plans that include an item: the ones in its "subs" list plus any plan that covers one of them, cheapest first.
 // null means nobody knows yet; an empty list means it is not on any subscription at launch (buy only).
