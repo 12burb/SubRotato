@@ -760,6 +760,7 @@ details.more[open]>summary{margin-bottom:8px}
 @media (min-width:1200px){
   .home-top,#checkin,.home-grid{max-width:none}
   .home-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}   /* 1 beside 2, then 3 beside 4: cards of one height */
+  .gantt .w{display:none}.gantt .n{display:inline}   /* side by side, a month is too narrow for cents: "$12.99" was cut to "$12.9" */
   .home-grid:has(#part4[hidden]) #part3{grid-column:1/-1}                        /* no next months yet: step 3 takes the row */
   .soon-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(500px,1fr));column-gap:32px;align-items:start}   /* new releases in columns, by date; each row keeps its own height */
   .soon-row{grid-template-columns:96px minmax(0,1fr) auto}
@@ -874,7 +875,7 @@ details.more[open]>summary{margin-bottom:8px}
           <summary data-es="¿No está en la lista? Agrega el tuyo o revisa un archivo del banco">Not listed? Add your own or scan a bank file</summary>
           <div class="custom-add">
             <input type="text" id="cName" maxlength="80" placeholder="Other service" aria-label="Other service name" data-es-ph="Otro servicio" data-es-aria="Nombre del otro servicio" autocomplete="off">
-            <input type="text" id="cPrice" inputmode="decimal" placeholder="Price a month" aria-label="Other service monthly price" data-es-ph="Precio al mes" data-es-aria="Precio al mes del otro servicio" autocomplete="off">
+            <input type="text" id="cPrice" inputmode="decimal" placeholder="Price" aria-label="Other service monthly price" data-es-ph="Precio" data-es-aria="Precio al mes del otro servicio" autocomplete="off">
             <button class="btn small" id="cAdd" type="button" data-es="Agregar">Add</button>
           </div>
           <div class="import" id="import">
