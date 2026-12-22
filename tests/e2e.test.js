@@ -3834,6 +3834,20 @@ test('a service that starts for something out late in the month says which day t
   assert.doesNotMatch(g.txt('#plan') + g.txt('#homeAnswer'), /wait until/i);
   assert.deepStrictEqual([].concat(a.errs, b.errs, c.errs, e.errs, g.errs), []);
 });
+test('moving country: a US sports season waits for the US, it does not join a service that lacks it', () => {
+  const league = { title: 'Premier League', hours: 40, earliest: 0, tier: 'peacock', live: true, air: [[keyFor(0), 5], [keyFor(1), 5]], ends: keyFor(1) + '-20' };
+  const show = { title: 'Poker Face', hours: 8, earliest: 0, tier: 'peacock' };
+  const at = items => v2({ peacock: row('peacock', 'peacock', { items }) }, { country: 'US' });
+  const m = mount(at([league, show]), { hash: '?country=GB' }), s = m.saved();
+  assert.deepStrictEqual(s.sel.now.items.map(x => x.title), ['Poker Face'], 'the show moves to its home here');
+  assert.deepStrictEqual(s.away.peacock.items.map(x => x.title), ['Premier League'], 'the season waits');
+  assert.match(m.txt('#toast'), /Titles from Peacock moved.*set aside: Peacock/);
+  const only = mount(at([league]), { hash: '?country=GB' }).saved();
+  assert.ok(!only.sel.now && only.away.peacock.items.length === 1, 'nothing else to move: NOW is not added');
+  const home = mount(s, { hash: '?country=US' }).saved();
+  assert.deepStrictEqual(home.sel.peacock.items.map(x => x.title), ['Premier League'], 'back in the US, the season is on the list again');
+  assert.deepStrictEqual(m.errs, []);
+});
 test('no script errors on the long-running page', () => assert.deepStrictEqual(M.errs, []));
 
 setTimeout(async () => {
