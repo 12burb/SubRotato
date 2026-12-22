@@ -3111,6 +3111,16 @@ test('countries: the UK has its own prices in pounds, its own services, no US sp
   assert.ok(/Checked for the US\. In the United Kingdom, some are on another service\./.test(m.txt('#soonMeta')), m.txt('#soonMeta'));
   assert.deepStrictEqual(m.errs, []);
 });
+test('countries: a release names the service it is on in that country, never a code', () => {
+  const says = (country, subs) => mount(undefined, { hash: '?country=' + country }).w.eval('subsText({kind:"tv",subs:' + JSON.stringify(subs) + '},true)');
+  assert.strictEqual(says('US', ['prime']), 'On Prime Video');
+  assert.strictEqual(says('GB', ['prime']), 'On Prime Video', 'sold here as another price option');
+  assert.strictEqual(says('GB', ['peacock']), 'On NOW', 'at home elsewhere here');
+  assert.strictEqual(says('GB', ['disney', 'hulu']), 'On Disney+', 'both on one service: named once');
+  assert.strictEqual(says('CA', ['max']), 'On Crave');
+  assert.strictEqual(says('CA', ['peacock']), '', 'not known here');
+  assert.strictEqual(says('MX', ['hulu']), 'On Disney+');
+});
 test('countries: Canada puts HBO shows on Crave, Mexico counts in whole pesos and in Spanish', async () => {
   const c = mount(undefined, { hash: '?country=CA#example' });
   await sleep(20);
