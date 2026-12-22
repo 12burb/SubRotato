@@ -3753,14 +3753,17 @@ const defaultHours=it=>it.kind==='sport'?sportHours(it):it.hours>0?Math.max(0.5,
 /* ---------- subscription plans for upcoming games and shows ---------- */
 // The plans that include an item: the ones in its "subs" list plus any plan that covers one of them, cheapest first.
 // null means nobody knows yet; an empty list means it is not on any subscription at launch (buy only).
+// The price options a release is on, in this country. The release data is for the US: a service not sold here may have
+// a home here (HBO on Crave in Canada), and one sold here may come under another price option.
+function subsHere(it){
+  if(COUNTRY==='US')return it.subs;
+  const homes=(COUNTRY_DATA[COUNTRY]||{}).homes||{};
+  return [...new Set([].concat(...it.subs.map(id=>{if(CATALOG.some(c=>c.id===id))return[id];const f=US_FAM[id];if(f&&FAMS.some(x=>x.k===f))return[cheapest(f)];const h=f&&homes[f];return h&&FAMS.some(x=>x.k===h)?[cheapest(h)]:[]})))];
+}
 function eligibleTiers(it){
   if(!it||!Array.isArray(it.subs))return null;
-  let subs=it.subs;
-  if(COUNTRY!=='US'&&subs.length){   // the release data is for the US: a service not sold here may have a home here (HBO on Crave in Canada)
-    const homes=(COUNTRY_DATA[COUNTRY]||{}).homes||{};
-    subs=[].concat(...subs.map(id=>{if(CATALOG.some(c=>c.id===id))return[id];const f=US_FAM[id];if(f&&FAMS.some(x=>x.k===f))return[cheapest(f)];const h=f&&homes[f];return h&&FAMS.some(x=>x.k===h)?[cheapest(h)]:[]}));   // sold here as another option, or at home elsewhere here
-    if(!subs.length)return null;   // not known here
-  }
+  const subs=subsHere(it);
+  if(it.subs.length&&!subs.length)return null;   // not known here
   return CATALOG.filter(c=>subs.includes(c.id)||coversOf(c.id).some(x=>subs.includes(x))).sort((a,b)=>a.price-b.price).map(c=>c.id);
 }
 // Suggest the cheapest plan that includes it (the basic plan when that is enough), in a service you already use
@@ -3804,7 +3807,7 @@ function subsText(it,short){
   const el=eligibleTiers(it),note=!short&&it.subsNote?'. '+it.subsNote:'',noteEs=!short&&it.subsNote?'. '+L(it.subsNote,it.subsNoteEs||it.subsNote):'';
   if(!el)return it.kind==='game'?L('Service not known yet','Aún no sabemos el servicio'):'';
   if(!el.length)return L('Not on any service when it comes out'+note,'Ningún servicio lo tendrá al salir'+noteEs);
-  return L('On '+orList(it.subs.map(id=>{const fm=famOf(id);return fm&&cheapest(fm)===id?famName(fm):catName(id)}))+note,'En '+soonOrEs(it.subs.map(id=>{const fm=famOf(id);return soonEsName(fm&&cheapest(fm)===id?famName(fm):catName(id))}))+noteEs);
+  return L('On '+orList(subsHere(it).map(id=>{const fm=famOf(id);return fm&&cheapest(fm)===id?famName(fm):catName(id)}))+note,'En '+soonOrEs(subsHere(it).map(id=>{const fm=famOf(id);return soonEsName(fm&&cheapest(fm)===id?famName(fm):catName(id))}))+noteEs);
 }
 const inQueue=it=>Object.values(state.sel).some(s=>s.items.some(x=>x.title.toLowerCase()===it.title.toLowerCase()));
 // the service and list entry that already hold an upcoming title
