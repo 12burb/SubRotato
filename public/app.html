@@ -1774,8 +1774,9 @@ function load(raw){                                     // raw: a saved plan's d
     Object.keys(s.sel).forEach(k=>{if(k in Object.prototype)return;const v=s.sel[k];
       if(!(v2&&v&&typeof v==='object'&&!Array.isArray(v)&&!v.custom&&aFam(k)&&!soldHere(k))){if(!src[k])src[k]=v;return}   // a home may already hold titles moved to it
       const h=homes[k],nm=(FAMS_ALL.find(f=>f.k===k)||{name:k}).name;
-      const t=h&&soldHere(h)&&Array.isArray(v.items)&&v.items.length?src[h]||(own(s.sel,h)&&s.sel[h])||{tier:cheapest(h),price:CATALOG.find(c=>c.id===cheapest(h)).price,paying:false,items:[],ci:v.ci}:null,ti=t&&Array.isArray(t.items)?t.items:[];
-      if(t&&ti.length+v.items.length<=SVC_ITEMS_MAX){src[h]=Object.assign({},t,{items:ti.concat(v.items)});countryMoved.push(nm)}   // its titles fit on its home here
+      const games=COUNTRY!=='US'&&Array.isArray(v.items)?v.items.filter(x=>x&&x.live===true):[];   // a sports season is on that service in the US only: it waits, never moves to a home here
+      const t=h&&soldHere(h)&&Array.isArray(v.items)&&v.items.length>games.length?src[h]||(own(s.sel,h)&&s.sel[h])||{tier:cheapest(h),price:CATALOG.find(c=>c.id===cheapest(h)).price,paying:false,items:[],ci:v.ci}:null,ti=t&&Array.isArray(t.items)?t.items:[];
+      if(t&&ti.length+v.items.length-games.length<=SVC_ITEMS_MAX){src[h]=Object.assign({},t,{items:ti.concat(v.items.filter(x=>!games.includes(x)))});countryMoved.push(nm);if(games.length){away[k]=awayOf(Object.assign({},v,{items:games}));countryAside.push(nm)}}   // its titles fit on its home here
       else{away[k]=awayOf(v);countryAside.push(nm)}});   // or they all wait, set aside: none are cut
     Object.keys(src).slice(0,SVCS_MAX).forEach(id=>{   // 60 services at most: a saved file can be made by hand
       const v=src[id];
