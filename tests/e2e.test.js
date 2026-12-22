@@ -2850,6 +2850,14 @@ test('SEO: each landing page has a search title and description, canonical and h
   [SITE + '/', SITE + '/es.html', SITE + '/app.html'].forEach(u => assert.ok(map.includes('<loc>' + u + '</loc>'), u + ' in the sitemap'));
   const app = new JSDOM(read('app.html')).window.document;
   assert.strictEqual(app.querySelector('link[rel=canonical]').href, SITE + '/app.html');
+  // the words people search for, in both languages, where a search engine looks first
+  for (const [page, words] of [['index.html', /rotate (your )?streaming services/i], ['es.html', /rotar (tus )?plataformas de streaming/i]]) {
+    const d = new JSDOM(read(page)).window.document;
+    [d.title, d.querySelector('meta[name=description]').content, d.querySelector('#h-why').textContent, d.querySelector('.faq').textContent].forEach(t => assert.match(t, words, page));
+  }
+  const llms = read('llms.txt');
+  [...llms.matchAll(/\]\(https:\/\/subrotato\.vercel\.app\/([^)#]*)/g)].forEach(([, f]) => assert.ok(require('fs').existsSync(require('path').join(__dirname, '..', 'public', f || 'index.html')), f + ' in llms.txt exists'));
+  assert.match(llms, /advice only/);
 });
 test('landing pages show the year plan and what the app does, in both languages', () => {
   const read = f => require('fs').readFileSync(require('path').join(__dirname, '..', 'public', f), 'utf8');
