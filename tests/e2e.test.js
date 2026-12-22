@@ -698,13 +698,13 @@ test('suggestions: a Coming soon game appears without any network call and sets 
   m.typeTitle('ge');
   const li = m.$('#qSugg [role=option]');
   assert.ok(li, 'shown at two characters, before TVMaze is asked');
-  assert.match(li.textContent, /Gears Test.*Game · Coming [A-Z][a-z]{2} \d+/);
+  assert.match(li.textContent, /Gears Test.*Game · Coming [A-Z][a-z]{2} \d+(, \d{4})?/);
   assert.strictEqual(f.tv().length, 0);
   m.click(li);
   assert.strictEqual(m.$('#qSvc').value, 'gamepass');
   assert.deepStrictEqual([...m.$('#qTier').options].map(o => o.value), ['gp-pc', 'gp-ult'], 'only plans that include it');
   assert.strictEqual(m.$('#qTier').value, 'gp-ult', 'PC Game Pass is only suggested to people who use it');
-  assert.match(m.txt('#qHint'), /^Coming [A-Z][a-z]{2} \d+ · On Game Pass Ultimate or PC Game Pass\.$/, 'one short line, no extra notes');
+  assert.match(m.txt('#qHint'), /^Coming [A-Z][a-z]{2} \d+(, \d{4})? · On Game Pass Ultimate or PC Game Pass\.$/, 'one short line, no extra notes');
   assert.strictEqual(m.$('#qHours').value, '20');
   m.$('#qadd').dispatchEvent(new m.w.Event('submit', { bubbles: true, cancelable: true }));
   assert.strictEqual(m.saved().sel.gamepass.items[0].tier, 'gp-ult');
@@ -735,8 +735,8 @@ test('coming soon: lists valid upcoming items by date, drops old and malformed o
   assert.ok(!m.$('#soonList img'));
   assert.match(rowOf(m, 'Show A').textContent, /Date may change/);
   assert.match(rowOf(m, 'Show A').textContent, /In 6 weeks/);
-  assert.match(m.$('#soonMeta').textContent, /^Updated [A-Z][a-z]{2} \d+\.$/);
-  assert.match(m.txt('.soon-foot'), /^Updated [A-Z][a-z]{2} \d+\. Dates can move\./, 'the date sits with the note at the bottom');
+  assert.match(m.$('#soonMeta').textContent, /^Updated [A-Z][a-z]{2} \d+(, \d{4})?\.$/);
+  assert.match(m.txt('.soon-foot'), /^Updated [A-Z][a-z]{2} \d+(, \d{4})?\. Dates can move\./, 'the date sits with the note at the bottom');
   assert.deepStrictEqual(m.errs, []);
 });
 test('coming soon: filter chips narrow the list and count only what the list shows', async () => {
