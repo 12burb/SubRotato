@@ -3810,6 +3810,30 @@ test('a weekly season TVMaze lists only the premiere of is still planned to its 
   assert.ok(item(c).hours === 20 && n(item(c)) === 15, JSON.stringify(item(c)));
   assert.deepStrictEqual(a.errs.concat(b.errs, c.errs), []);
 });
+test('a service that starts for something out late in the month says which day to start it', async () => {
+  const game = over => Object.assign({ id: 'g', title: 'Late Game', kind: 'game', service: 'gp-ult', subs: ['gp-ult'], date: '2027-02-23', confidence: 'confirmed', hours: 30, checked: '2026-12-22' }, over);
+  const at = up => ({ date: '2026-12-22T12:00:00', fetch: stub([], { checked: '2026-12-22', items: up }) });
+  const add = async (seed, up) => { const m = mount(seed, at(up)); await sleep(30); up.forEach((_, i) => m.w.eval('qPickUpcoming(upcoming.items[' + i + '])')); return m; };
+  const seed = () => v2({}, { startKey: '2026-12' }), feb = m => m.txt('#plan .nm-r[data-from="1"]');
+  // the plan starts in January; the game is out on Feb 23
+  const a = await add(seed(), [game()]);
+  assert.match(feb(a), /Start Game Pass Ultimate\..*Game Pass Ultimate: wait until Feb 23, when Late Game comes out\. You pay for/, feb(a));
+  // the first month of the plan says it on the Start line
+  const b = await add(seed(), [game({ date: '2027-01-20' })]);
+  assert.match(b.txt('#homeAnswer .al.start small'), /Wait until Jan 20, when Late Game comes out\./);
+  // still there at the next visit, when the list loads after the plan is drawn
+  const c = mount(b.saved(), at([game({ date: '2027-01-20' })])); await sleep(30);
+  assert.match(c.txt('#homeAnswer'), /Wait until Jan 20/);
+  // not when it is out in the first week, when something else is there to play, or when you already pay for it
+  assert.doesNotMatch((await add(seed(), [game({ date: '2027-02-05' })])).txt('#plan'), /wait until/i);
+  const d = a.saved(); Object.values(d.sel)[0].items.push({ title: 'Old one', hours: 60, earliest: 1, tier: 'gp-ult' });
+  const e = mount(d, at([game()])); await sleep(30);
+  assert.doesNotMatch(e.txt('#plan') + e.txt('#homeAnswer'), /wait until/i, feb(e));
+  const f = a.saved(); Object.assign(Object.values(f.sel)[0], { paying: true }); f.keep = { [Object.keys(f.sel)[0]]: true };
+  const g = mount(f, at([game()])); await sleep(30);
+  assert.doesNotMatch(g.txt('#plan') + g.txt('#homeAnswer'), /wait until/i);
+  assert.deepStrictEqual([].concat(a.errs, b.errs, c.errs, e.errs, g.errs), []);
+});
 test('no script errors on the long-running page', () => assert.deepStrictEqual(M.errs, []));
 
 setTimeout(async () => {
