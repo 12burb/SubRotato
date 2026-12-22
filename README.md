@@ -1,10 +1,10 @@
 # SubRotato
 
-Pay for one streaming service at a time.
+A free planner to rotate your streaming services: pay for one at a time.
 
 **Live:** https://subrotato.vercel.app ([en español](https://subrotato.vercel.app/es.html))
 
-Tell SubRotato what you pay for and what you want to watch or play. It plans which subscription to pay for each month, keeps a service until a show's last episode or a game is done, and shows your year month by month. Free, no account, in English and Spanish, with prices for the US, Canada, the UK, Australia and Mexico.
+Tell SubRotato what you pay for and what you want to watch or play. It plans your rotation: which subscription to pay for each month. It keeps a service until a show's last episode or a game is done, and shows your year month by month. Free, no account, in English and Spanish, with prices for the US, Canada, the UK, Australia and Mexico.
 
 It is a static site: one HTML file for the app, two landing pages, and a release list that a GitHub Actions job checks every week. There is no build step and no backend.
 
