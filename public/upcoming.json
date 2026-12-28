@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-22",
+  "checked": "2026-12-28",
   "items": [
     {
       "id": "moana-live-action",
@@ -30,74 +30,6 @@
       "hours": 2.2,
       "source": "https://fandomwire.com/when-and-where-will-practical-magic-2-release-on-streaming/",
       "checked": "2026-10-11"
-    },
-    {
-      "id": "dig",
-      "title": "Dig",
-      "kind": "tv",
-      "service": "peacock",
-      "channel": "Peacock",
-      "subs": ["peacock"],
-      "subsNote": "All 10 episodes at once",
-      "subsNoteEs": "Los 10 episodios a la vez",
-      "date": "2026-11-23",
-      "confidence": "confirmed",
-      "hours": 5.2,
-      "episodes": 10,
-      "release": "all",
-      "season": 1,
-      "tvmazeId": 84536,
-      "source": "https://www.peacocktv.com/blog/peacock-fall-2026-schedule-complete-list-of-shows",
-      "checked": "2026-12-22"
-    },
-    {
-      "id": "the-mosquito-bowl",
-      "title": "The Mosquito Bowl",
-      "kind": "movie",
-      "service": "netflix",
-      "channel": "Netflix",
-      "subs": ["nf-ads"],
-      "subsNote": "In theaters Oct 30, then Netflix",
-      "subsNoteEs": "En cines el 30 de octubre, luego en Netflix",
-      "date": "2026-11-25",
-      "confidence": "confirmed",
-      "hours": 2.1,
-      "source": "https://theplaylist.net/the-mosquito-bowl-netflix-will-release-peter-bergs-wwii-drama-in-theaters-on-october-30-premieres-on-streamer-on-november-25-20260821/",
-      "checked": "2026-10-11"
-    },
-    {
-      "id": "way-of-the-warrior-kid",
-      "title": "Way of the Warrior Kid",
-      "kind": "movie",
-      "service": "apple",
-      "channel": "Apple TV",
-      "subs": ["apple"],
-      "subsNote": "Chris Pratt family film, streaming only",
-      "subsNoteEs": "Película familiar con Chris Pratt, solo en streaming",
-      "date": "2026-11-25",
-      "confidence": "confirmed",
-      "hours": null,
-      "source": "https://macdailynews.com/2026/06/24/chris-pratt-stars-in-way-of-the-warrior-kid-coming-to-apple-tv-this-november/",
-      "checked": "2026-10-11"
-    },
-    {
-      "id": "the-hunting-wives-season-2",
-      "title": "The Hunting Wives",
-      "kind": "tv",
-      "service": "netflix",
-      "channel": "Netflix",
-      "subs": ["nf-ads"],
-      "subsNote": "Thanksgiving drop, all 8 episodes",
-      "subsNoteEs": "Los 8 episodios salen en Acción de Gracias",
-      "date": "2026-11-26",
-      "confidence": "confirmed",
-      "hours": 7.5,
-      "episodes": 8,
-      "release": "all",
-      "season": 2,
-      "tvmazeId": 72427,
-      "source": "https://au.variety.com/2026/tv/news/hunting-wives-season-2-release-date-first-look-39567/",
-      "checked": "2026-12-22"
     },
     {
       "id": "street-fighter",
@@ -155,13 +87,13 @@
       "subsNoteEs": "Temporada 6, pasa en Londres. Cada semana, los martes",
       "date": "2026-12-08",
       "confidence": "confirmed",
-      "hours": 5.9,
+      "hours": 6,
       "episodes": 10,
       "release": "weekly",
       "season": 6,
       "tvmazeId": 48830,
       "source": "https://au.variety.com/2026/tv/news/tv-news-roundup-week-of-august-24-39708/",
-      "checked": "2026-12-22"
+      "checked": "2026-12-28"
     },
     {
       "id": "bad-day",
@@ -220,7 +152,7 @@
       "subsNoteEs": "Serie nueva: 2 episodios, luego cada semana hasta el 7 de febrero",
       "date": "2026-12-25",
       "confidence": "confirmed",
-      "hours": null,
+      "hours": 8.4,
       "episodes": 8,
       "release": "weekly",
       "firstDrop": 2,
@@ -228,7 +160,7 @@
       "season": 1,
       "tvmazeId": 68803,
       "source": "https://engadget.com/entertainment/tv-movies/hbo-maxs-harry-potter-series-premieres-this-christmas-202818238.html?src=rss",
-      "checked": "2026-12-22"
+      "checked": "2026-12-28"
     },
     {
       "id": "clayface",
@@ -278,7 +210,7 @@
       "season": 1,
       "tvmazeId": 86669,
       "source": "https://www.animenewsnetwork.com/press-release/2026-10-09/crunchyroll-unveils-a-slate-of-new-anime-and-exclusive-first-looks-at-new-york-comic-con-2026/.242661",
-      "checked": "2026-12-22"
+      "checked": "2026-12-28"
     },
     {
       "id": "spider-man-brand-new-day",
@@ -327,7 +259,7 @@
       "season": 3,
       "tvmazeId": 75632,
       "source": "https://www.tvline.com/2153855/the-pitt-season-3-everything-we-know-noah-wyle-hbo-max/",
-      "checked": "2026-12-22"
+      "checked": "2026-12-28"
     },
     {
       "id": "ahsoka-season-2",
@@ -347,7 +279,7 @@
       "season": 2,
       "tvmazeId": 52343,
       "source": "https://thewaltdisneycompany.com/news/d23-2026-disney-entertainment-showcase/",
-      "checked": "2026-12-22"
+      "checked": "2026-12-28"
     },
     {
       "id": "neuromancer",
@@ -367,7 +299,7 @@
       "season": 1,
       "tvmazeId": 75029,
       "source": "https://www.tvline.com/2223483/neuromancer-tv-series-release-date-teaser-trailer-apple/",
-      "checked": "2026-12-22"
+      "checked": "2026-12-28"
     },
     {
       "id": "the-odyssey",
@@ -429,7 +361,7 @@
       "season": 3,
       "tvmazeId": 63234,
       "source": "https://comicbookclublive.com/2026/05/05/when-will-daredevil-born-again-season-3-premiere-on-disney/",
-      "checked": "2026-12-22"
+      "checked": "2026-12-28"
     },
     {
       "id": "dune-part-three",
@@ -517,13 +449,13 @@
       "subs": ["crunchy"],
       "subsNote": "Crunchyroll simulcast",
       "subsNoteEs": "En Crunchyroll al mismo tiempo que en Japón",
-      "date": "2027-04",
+      "date": "2027-04-03",
       "confidence": "unconfirmed",
       "hours": null,
       "season": 1,
       "tvmazeId": 92057,
       "source": "https://www.theouterhaven.net/kagurabachi-comes-to-crunchyroll-april-2027/",
-      "checked": "2026-12-22"
+      "checked": "2026-12-28"
     },
     {
       "id": "the-apothecary-diaries-season-3",
@@ -615,14 +547,14 @@
       "subsNoteEs": "Temporada 2, cada semana hasta el 3 de febrero",
       "date": "2026-12-02",
       "confidence": "confirmed",
-      "hours": 7.9,
+      "hours": 8,
       "episodes": 10,
       "release": "weekly",
       "firstDrop": 1,
       "season": 2,
       "tvmazeId": 56778,
       "source": "https://www.tvmaze.com/shows/56778/bad-monkey",
-      "checked": "2026-12-22"
+      "checked": "2026-12-28"
     },
     {
       "id": "emily-in-paris-season-6",
@@ -635,11 +567,11 @@
       "subsNoteEs": "Temporada 6",
       "date": "2026-12-24",
       "confidence": "confirmed",
-      "hours": null,
+      "hours": 6,
       "season": 6,
       "tvmazeId": 41632,
       "source": "https://www.tvmaze.com/shows/41632/emily-in-paris",
-      "checked": "2026-12-22"
+      "checked": "2026-12-28"
     },
     {
       "id": "the-one-piece",
@@ -659,7 +591,7 @@
       "season": 1,
       "tvmazeId": 73510,
       "source": "https://www.netflix.com/tudum/articles/the-one-piece-release-date",
-      "checked": "2026-12-22"
+      "checked": "2026-12-28"
     },
     {
       "id": "one-punch-man-season-3-part-2",
@@ -694,7 +626,7 @@
       "season": 2,
       "tvmazeId": 77383,
       "source": "https://www.netflix.com/tudum/articles/sakamoto-days-season-2-release-date-news",
-      "checked": "2026-12-22"
+      "checked": "2026-12-28"
     },
     {
       "id": "shangri-la-frontier-season-3",
@@ -713,7 +645,7 @@
       "season": 3,
       "tvmazeId": 69007,
       "source": "https://finalweapon.net/2026/09/16/shangri-la-frontier-season-3-confirms-two-cour-run-and-january-10-premiere/",
-      "checked": "2026-12-22"
+      "checked": "2026-12-28"
     },
     {
       "id": "mashle-magic-and-muscles-season-3",
@@ -732,7 +664,7 @@
       "season": 3,
       "tvmazeId": 67396,
       "source": "https://www.animenewsnetwork.com/news/2026-07-02/mashle-magic-and-muscles-season-3-anime-trailer-unveils-january-2027-debut/.239227",
-      "checked": "2026-12-22"
+      "checked": "2026-12-28"
     },
     {
       "id": "the-guy-she-was-interested-in-wasnt-a-guy-at-all",
@@ -751,26 +683,7 @@
       "season": 1,
       "tvmazeId": 92957,
       "source": "https://finalweapon.net/2026/10/08/the-guy-she-was-interested-in-wasnt-a-guy-at-all-anime-premieres-january-8/",
-      "checked": "2026-12-22"
-    },
-    {
-      "id": "fool-night",
-      "title": "Fool Night",
-      "kind": "tv",
-      "anime": true,
-      "service": "netflix",
-      "channel": "Netflix",
-      "subs": ["nf-ads"],
-      "subsNote": "New series, all episodes at once",
-      "subsNoteEs": "Serie nueva, todos los episodios a la vez",
-      "date": "2026-11-26",
-      "confidence": "confirmed",
-      "hours": 5.1,
-      "release": "all",
-      "season": 1,
-      "tvmazeId": 92747,
-      "source": "https://www.animenewsnetwork.com/news/2026-08-20/fool-night-anime-teaser-reveals-more-cast-november-26-worldwide-netflix-debut/.240745",
-      "checked": "2026-12-22"
+      "checked": "2026-12-28"
     },
     {
       "id": "disney-twisted-wonderland-the-animation-season-2",
@@ -788,7 +701,7 @@
       "season": 2,
       "tvmazeId": 78625,
       "source": "https://www.animenewsnetwork.com/news/2026-07-27/disney-twisted-wonderland-anime-episode-of-savanaclaw-debuts-in-december/.240012",
-      "checked": "2026-12-22"
+      "checked": "2026-12-28"
     },
     {
       "id": "the-fable-season-2",
@@ -874,7 +787,7 @@
       "season": 2,
       "tvmazeId": 69046,
       "source": "https://www.animenewsnetwork.com/news/2026-07-04/delicious-in-dungeon-anime-2nd-season-debuts-on-netflix-in-october-2027/.239298",
-      "checked": "2026-12-22"
+      "checked": "2026-12-28"
     },
     {
       "id": "that-time-i-got-reincarnated-as-a-slime-season-4-part-3",
@@ -910,7 +823,7 @@
       "season": 2,
       "tvmazeId": 67195,
       "source": "https://www.animenewsnetwork.com/news/2026-08-16/skip-and-loafer-anime-2nd-season-reveals-april-2027-debut-in-teaser-video/.240621",
-      "checked": "2026-12-22"
+      "checked": "2026-12-28"
     },
     {
       "id": "tougen-anki-season-2-part-2",
@@ -996,7 +909,7 @@
       "season": 3,
       "tvmazeId": 69956,
       "source": "https://en.wikipedia.org/wiki/List_of_Frieren_episodes",
-      "checked": "2026-12-22"
+      "checked": "2026-12-28"
     },
     {
       "id": "tantara",
@@ -1010,11 +923,11 @@
       "subsNoteEs": "Serie nueva, la fecha todavía puede cambiar",
       "date": "2026-12-11",
       "confidence": "confirmed",
-      "hours": 18,
+      "hours": 18.4,
       "season": 1,
       "tvmazeId": 89632,
       "source": "https://www.whats-on-netflix.com/news/k-dramas/tantara-netflix-period-k-drama-everything-we-know-so-far-preview/",
-      "checked": "2026-12-22"
+      "checked": "2026-12-28"
     },
     {
       "id": "quiztopia",
@@ -1033,7 +946,7 @@
       "season": 1,
       "tvmazeId": 94618,
       "source": "https://about.netflix.com/en/news/quiztopia-premieres-december-17-teaser-trailer-cast-unveiled",
-      "checked": "2026-12-22"
+      "checked": "2026-12-28"
     },
     {
       "id": "my-crazy-feminist-girlfriend",
@@ -1084,41 +997,6 @@
       "checked": "2026-10-18"
     },
     {
-      "id": "the-child",
-      "title": "The Child",
-      "kind": "movie",
-      "origin": "Spanish",
-      "service": "netflix",
-      "channel": "Netflix",
-      "subs": ["nf-ads"],
-      "subsNote": "New movie from Spain",
-      "subsNoteEs": "Película nueva de España",
-      "date": "2026-11-27",
-      "confidence": "confirmed",
-      "hours": null,
-      "source": "https://about.netflix.com/en/news/the-child-is-coming-to-netflix-on-27-november-following-its-cinema-premiere-on-13-november",
-      "checked": "2026-10-18"
-    },
-    {
-      "id": "blade-runner-2099",
-      "title": "Blade Runner 2099",
-      "kind": "tv",
-      "service": "prime",
-      "channel": "Prime Video",
-      "subs": ["prime"],
-      "subsNote": "New series, all 8 episodes at once",
-      "subsNoteEs": "Serie nueva, los 8 episodios a la vez",
-      "date": "2026-11-24",
-      "confidence": "unconfirmed",
-      "hours": 7.6,
-      "episodes": 8,
-      "release": "all",
-      "season": 1,
-      "tvmazeId": 60458,
-      "source": "https://aboutamazon.com/news/entertainment/blade-runner-2099-prime-video",
-      "checked": "2026-12-22"
-    },
-    {
       "id": "the-man-with-the-bag",
       "title": "The Man with the Bag",
       "kind": "movie",
@@ -1151,7 +1029,7 @@
       "season": 1,
       "tvmazeId": 83084,
       "source": "https://www.aboutamazon.com/news/entertainment/bloodaxe-vikings-prime-video",
-      "checked": "2026-12-22"
+      "checked": "2026-12-28"
     },
     {
       "id": "dumpster-gang",
@@ -1754,7 +1632,7 @@
       "season": 2,
       "tvmazeId": 53277,
       "source": "https://www.tvmaze.com/shows/53277/3-body-problem",
-      "checked": "2026-12-22"
+      "checked": "2026-12-28"
     },
     {
       "id": "mayor-of-kingstown-season-5",
@@ -1771,7 +1649,7 @@
       "season": 5,
       "tvmazeId": 45840,
       "source": "https://www.tvmaze.com/shows/45840/mayor-of-kingstown",
-      "checked": "2026-12-22"
+      "checked": "2026-12-28"
     },
     {
       "id": "ncis-sydney-season-4",
@@ -1788,7 +1666,7 @@
       "season": 4,
       "tvmazeId": 60547,
       "source": "https://www.tvmaze.com/shows/60547/ncis-sydney",
-      "checked": "2026-12-22"
+      "checked": "2026-12-28"
     },
     {
       "id": "the-lincoln-lawyer-season-5",
@@ -1805,7 +1683,7 @@
       "season": 5,
       "tvmazeId": 52910,
       "source": "https://www.tvmaze.com/shows/52910/the-lincoln-lawyer",
-      "checked": "2026-12-22"
+      "checked": "2026-12-28"
     },
     {
       "id": "invincible-season-5",
@@ -1822,7 +1700,7 @@
       "season": 5,
       "tvmazeId": 37196,
       "source": "https://www.tvmaze.com/shows/37196/invincible",
-      "checked": "2026-12-22"
+      "checked": "2026-12-28"
     },
     {
       "id": "presumed-innocent-season-2",
@@ -1842,7 +1720,7 @@
       "season": 2,
       "tvmazeId": 60310,
       "source": "https://www.tvmaze.com/shows/60310/presumed-innocent",
-      "checked": "2026-12-22"
+      "checked": "2026-12-28"
     },
     {
       "id": "aremorden-season-2",
@@ -1856,11 +1734,11 @@
       "subsNoteEs": "Temporada 2",
       "date": "2026-12-27",
       "confidence": "confirmed",
-      "hours": null,
+      "hours": 4,
       "season": 2,
       "tvmazeId": 65860,
       "source": "https://www.tvmaze.com/shows/65860/aremorden",
-      "checked": "2026-12-22"
+      "checked": "2026-12-28"
     },
     {
       "id": "krank-berlin-season-2",
@@ -1878,7 +1756,7 @@
       "season": 2,
       "tvmazeId": 78014,
       "source": "https://www.tvmaze.com/shows/78014/krank-berlin",
-      "checked": "2026-12-22"
+      "checked": "2026-12-28"
     },
     {
       "id": "machos-alfa-season-6",
@@ -1895,7 +1773,126 @@
       "season": 6,
       "tvmazeId": 65679,
       "source": "https://www.tvmaze.com/shows/65679/machos-alfa",
-      "checked": "2026-12-22"
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "a-knight-of-the-seven-kingdoms-season-2",
+      "title": "A Knight of the Seven Kingdoms",
+      "kind": "tv",
+      "service": "max",
+      "channel": "HBO",
+      "subs": ["max"],
+      "subsNote": "Season 2",
+      "subsNoteEs": "Temporada 2",
+      "date": "2027-02-21",
+      "confidence": "confirmed",
+      "hours": null,
+      "season": 2,
+      "tvmazeId": 53063,
+      "source": "https://www.tvmaze.com/shows/53063/a-knight-of-the-seven-kingdoms",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "ballard-season-2",
+      "title": "Ballard",
+      "kind": "tv",
+      "service": "prime",
+      "channel": "Prime Video",
+      "subs": ["prime"],
+      "subsNote": "Season 2",
+      "subsNoteEs": "Temporada 2",
+      "date": "2027-02-24",
+      "confidence": "confirmed",
+      "hours": 6,
+      "season": 2,
+      "tvmazeId": 83270,
+      "source": "https://www.tvmaze.com/shows/83270/ballard",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "the-wanted-man",
+      "title": "The Wanted Man",
+      "kind": "tv",
+      "service": "apple",
+      "channel": "Apple TV",
+      "subs": ["apple"],
+      "subsNote": "New series",
+      "subsNoteEs": "Serie nueva",
+      "date": "2027-01-06",
+      "confidence": "unconfirmed",
+      "hours": null,
+      "season": 1,
+      "tvmazeId": 84521,
+      "source": "https://www.tvmaze.com/shows/84521/the-wanted-man",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "your-friendly-neighborhood-spider-man-season-2",
+      "title": "Your Friendly Neighborhood Spider-Man",
+      "kind": "tv",
+      "service": "disney",
+      "channel": "Disney+",
+      "subs": ["disney"],
+      "subsNote": "Season 2",
+      "subsNoteEs": "Temporada 2",
+      "date": "2027-01-13",
+      "confidence": "confirmed",
+      "hours": null,
+      "season": 2,
+      "tvmazeId": 58952,
+      "source": "https://www.tvmaze.com/shows/58952/your-friendly-neighborhood-spider-man",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "criminal",
+      "title": "Criminal",
+      "kind": "tv",
+      "service": "prime",
+      "channel": "Prime Video",
+      "subs": ["prime"],
+      "subsNote": "New series",
+      "subsNoteEs": "Serie nueva",
+      "date": "2027-01-13",
+      "confidence": "unconfirmed",
+      "hours": null,
+      "season": 1,
+      "tvmazeId": 73877,
+      "source": "https://www.tvmaze.com/shows/73877/criminal",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "irish-blood-season-2",
+      "title": "Irish Blood",
+      "kind": "tv",
+      "service": "acorn",
+      "channel": "Acorn TV",
+      "subs": ["acorn"],
+      "subsNote": "Season 2",
+      "subsNoteEs": "Temporada 2",
+      "date": "2027-01-18",
+      "confidence": "confirmed",
+      "hours": null,
+      "season": 2,
+      "tvmazeId": 80086,
+      "source": "https://www.tvmaze.com/shows/80086/irish-blood",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "animal-season-2",
+      "title": "Animal",
+      "kind": "tv",
+      "service": "netflix",
+      "channel": "Netflix",
+      "subs": ["nf-ads"],
+      "subsNote": "Season 2, in Spanish",
+      "subsNoteEs": "Temporada 2, en español",
+      "date": "2027-01-01",
+      "confidence": "confirmed",
+      "hours": null,
+      "season": 2,
+      "tvmazeId": 86556,
+      "source": "https://www.tvmaze.com/shows/86556/animal",
+      "checked": "2026-12-28"
     }
   ]
 }
